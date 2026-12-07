@@ -1,5 +1,5 @@
 ---
-import { pageSlug, sampleTicketCount, sampleTicketOrders, type Locale } from '@data/site';
+import { sampleTicketCount, sampleTicketOrders, type Locale } from '@data/site';
 import { campaignTabsCopy } from '@data/translations';
 
 const tabNames = ['overview', 'tickets', 'rules', 'faq'] as const;
@@ -18,7 +18,6 @@ const overviewItems = locale === 'ru' ? [
 ] : copy.overview;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const asset = (name: string) => `${base}img/lng26/${name}`;
-const rulesHref = `${base}${pageSlug('rules', locale)}.html#rules`;
 const buyHref = 'https://funpay.com/';
 const sellHref = 'https://funpay.com/orders/trade';
 const socials = [
@@ -159,7 +158,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
                         </button>
                     </h3>
                     <div class="campaign-tabs__answer" id={`campaign-answer-${index}`} inert={index !== 0}>
-                        <div><p>{item.answer}{'rulesLink' in item && <a href={rulesHref} target="_blank" rel="noopener">{item.rulesLink}<span class="promo-icon promo-icon--external" aria-hidden="true"></span></a>}</p></div>
+                        <div><p>{item.answer}{'rulesLink' in item && <a href="#rules" data-campaign-select="rules">{item.rulesLink}</a>}</p></div>
                     </div>
                 </article>
             ))}
