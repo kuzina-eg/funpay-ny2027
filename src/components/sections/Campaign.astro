@@ -1,0 +1,36 @@
+---
+import { promoAsset, type Locale } from '@data/site';
+import { translations } from '@data/translations';
+import CampaignTabs from '@components/sections/CampaignTabs.astro';
+import GrandPrize from '@components/sections/GrandPrize.astro';
+import Promo from '@components/sections/Promo.astro';
+import Prizes from '@components/sections/Prizes.astro';
+import PromoDialog from '@components/blocks/PromoDialog.astro';
+import SnowMenu from '@components/blocks/SnowMenu.astro';
+
+interface Props {
+    locale: Locale;
+    participant?: boolean;
+}
+
+const { locale, participant = false } = Astro.props;
+const t = translations[locale];
+---
+
+<div class="promo-campaign" id="promo-top" data-promo-campaign>
+    <div class="promo-snow" data-snow-layer data-snow-assets={promoAsset('')} aria-hidden="true" hidden>
+        <canvas class="promo-snow__back"></canvas>
+        <canvas class="promo-snow__front"></canvas>
+    </div>
+    <div class="promo-toolbar" id="snow-settings">
+        <div class="promo-toolbar__date">{t.date}</div>
+    </div>
+    <div class="promo-snow-dock" data-snow-dock>
+        <SnowMenu locale={locale} />
+    </div>
+    <Promo locale={locale} participant={participant} />
+    <GrandPrize locale={locale} />
+    <Prizes locale={locale} />
+    <CampaignTabs locale={locale} participant={participant} />
+    <PromoDialog locale={locale} />
+</div>

@@ -1,0 +1,482 @@
+.funpay-ny2027 {
+    .promo-dialog {
+        --dialog-inline: min(460px, calc(100vw - 120px));
+        --dialog-block: 497px;
+        --dialog-padding: 20px;
+        --dialog-radius: 32px;
+        --dialog-media-block: 260px;
+        --dialog-title-gap: 16px;
+        --dialog-copy-gap: 8px;
+        --dialog-footer-gap: 16px;
+        --dialog-scrim-blur: 20px;
+        --dialog-offset: clamp(360px, 33.75vw, 486px);
+        --dialog-side-scale: .7133;
+        --dialog-prize-image-width: 320px;
+        --dialog-prize-image-height: 198px;
+        --dialog-prize-image-center: -1px;
+        --dialog-copy-fade: 56px;
+        --dialog-fade: var(--d-modal, 300ms);
+        --dialog-slide: 500ms;
+
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        overflow: hidden;
+        overscroll-behavior: none;
+        border: 0;
+        background: transparent;
+        color: var(--c-text);
+        opacity: 0;
+        transition: opacity var(--dialog-fade) ease-out;
+
+        &[open] {
+            display: grid;
+            place-items: center;
+        }
+
+        &[data-kind="prize"] {
+            --dialog-media-block: 220px;
+            --dialog-copy-gap: 12px;
+            --dialog-footer-gap: 24px;
+            --dialog-prize-top: max(20px, calc(50dvh - 305px));
+            --dialog-prize-available: calc(100dvh - var(--dialog-prize-top) - 20px);
+
+            .promo-dialog__scene {
+                align-self: start;
+                margin-block-start: var(--dialog-prize-top);
+            }
+
+            .promo-dialog__card {
+                inset-block-end: auto;
+                transform-origin: center top;
+
+                &[data-position="previous"] { translate: calc(-1 * var(--dialog-offset)) 72px; }
+                &[data-position="next"] { translate: var(--dialog-offset) 72px; }
+            }
+
+            .promo-dialog__close {
+                top: 24px;
+                right: 24px;
+            }
+        }
+
+        &::backdrop {
+            -webkit-backdrop-filter: blur(var(--dialog-scrim-blur, 20px));
+            backdrop-filter: blur(var(--dialog-scrim-blur, 20px));
+            background: rgb(10 18 72 / 45%);
+            opacity: 0;
+            transition: opacity var(--dialog-fade, 300ms) ease-out;
+        }
+
+        &.is-visible,
+        &.is-visible::backdrop {
+            opacity: 1;
+        }
+
+        &__scene {
+            position: relative;
+            width: var(--dialog-inline);
+            height: min(var(--dialog-block), calc(100dvh - 40px));
+            pointer-events: none;
+        }
+
+        &__track {
+            position: absolute;
+            inset: 0;
+        }
+
+        &__card {
+            position: absolute;
+            inset: 0;
+            visibility: hidden;
+            opacity: 0;
+            scale: var(--dialog-side-scale);
+            transition:
+                translate var(--dialog-slide) var(--ease-slide),
+                scale var(--dialog-slide) var(--ease-slide),
+                opacity var(--dialog-slide) var(--ease-slide),
+                visibility var(--dialog-slide);
+
+            &[data-position="before"] { translate: calc(-2 * var(--dialog-offset)) 0; }
+            &[data-position="after"] { translate: calc(2 * var(--dialog-offset)) 0; }
+
+            &[data-position="previous"],
+            &[data-position="next"] {
+                visibility: visible;
+                opacity: .6;
+                pointer-events: auto;
+                cursor: pointer;
+            }
+
+            &[data-position="previous"] { translate: calc(-1 * var(--dialog-offset)) 0; }
+            &[data-position="next"] { translate: var(--dialog-offset) 0; }
+
+            &[data-position="current"] {
+                z-index: 1;
+                visibility: visible;
+                opacity: 1;
+                scale: 1;
+                pointer-events: auto;
+            }
+        }
+
+        .promo-dialog__close,
+        .promo-dialog__arrow {
+            position: absolute;
+            z-index: 2;
+            pointer-events: auto;
+            touch-action: manipulation;
+        }
+
+        .promo-dialog__close {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .promo-dialog__arrow {
+            top: calc(50% - 22px);
+
+            &--prev {
+                right: calc(100% + 12px);
+
+                .promo-chevron { scale: -1 1; }
+            }
+            &--next { left: calc(100% + 12px); }
+        }
+
+        &__status {
+            position: absolute;
+            inset: 0 auto auto 0;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+
+    .promo-dialog-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        padding: calc(var(--dialog-padding) + 2px);
+        overflow: hidden;
+        border: 0;
+        border-radius: var(--dialog-radius);
+        background: linear-gradient(180deg, #fff, rgb(224 235 255 / 90%)), rgb(255 255 255 / 60%);
+        box-shadow: inset 0 0 0 2px #fff, 0 16px 40px rgb(37 95 228 / 10%);
+
+        &__visual {
+            position: relative;
+            display: grid;
+            flex: 0 1 var(--dialog-media-block);
+            min-height: 64px;
+            place-items: center;
+            overflow: hidden;
+            border-radius: 24px;
+            background: radial-gradient(ellipse 50% 41.667% at center, #bddbff, #e5f0ff);
+
+            &::before {
+                position: absolute;
+                top: 170px;
+                left: 56px;
+                width: 300px;
+                height: 120px;
+                border-radius: 50%;
+                background: #b8f2ff;
+                filter: blur(40px);
+                content: '';
+            }
+
+            img {
+                position: absolute;
+                top: 50%;
+                left: calc(50% + var(--dialog-prize-image-center));
+                width: min(var(--dialog-prize-image-width), 100%);
+                height: min(var(--dialog-prize-image-height), 100%);
+                object-fit: contain;
+                translate: -50% -50%;
+            }
+
+            .promo-badge {
+                position: absolute;
+                z-index: 1;
+                top: 10px;
+                left: 11px;
+                padding: 12px 16px;
+                color: rgb(255 255 255 / 80%);
+                font-weight: 600;
+                line-height: 12px;
+                letter-spacing: 1px;
+            }
+        }
+
+        h2 {
+            flex: 0 0 auto;
+            margin: var(--dialog-title-gap) 0 var(--dialog-copy-gap);
+            font-size: 26px;
+            font-weight: 500;
+            line-height: 31px;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+            overflow-wrap: anywhere;
+        }
+
+        &__copy {
+            flex: 1 1 0;
+            min-height: 0;
+            overflow: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: none;
+            color: var(--c-text);
+            font-size: 16px;
+            line-height: 22px;
+            touch-action: pan-y;
+
+            &.has-more-copy { mask-image: linear-gradient(#000 calc(100% - var(--dialog-copy-fade)), transparent); }
+
+            p + p { margin-block-start: 8px; }
+        }
+
+        .promo-button {
+            flex: 0 0 auto;
+            width: 100%;
+            min-height: 57px;
+            margin-top: var(--dialog-footer-gap);
+            padding: 16px 32px;
+            border: 2px solid white;
+            border-radius: 16px;
+            line-height: 22px;
+        }
+
+    }
+
+    .promo-dialog-card--prize {
+        height: auto;
+        max-height: var(--dialog-prize-available);
+        padding: 22px 21px 21px 22px;
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+
+        .promo-dialog-card__visual {
+            flex: 0 0 min(var(--dialog-media-block), 32dvh);
+
+            img { top: calc(50% + 1px); }
+        }
+
+        h2 { letter-spacing: -.02em; }
+
+        .promo-dialog-card__copy {
+            flex: 0 1 auto;
+            white-space: pre-line;
+
+            p + p { margin-block-start: 10px; }
+
+            a {
+                color: var(--c-accent);
+                text-decoration: underline;
+            }
+        }
+
+        [data-copy-layout="mobile"] { display: none; }
+
+        .promo-dialog-card__cta {
+            display: grid;
+            flex: 0 0 auto;
+            gap: 8px;
+            margin-block-start: var(--dialog-footer-gap);
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 22px;
+            text-align: center;
+
+            .promo-button {
+                margin: 0;
+                padding-block: 15px;
+            }
+        }
+    }
+
+    @media (min-width: 1280px) {
+        .promo-dialog[data-kind="prize"] .promo-dialog__scene { left: 10px; }
+    }
+
+    @media (max-width: 680px) {
+        .promo-dialog {
+            --dialog-inline: min(344px, calc(100vw - 16px));
+            --dialog-block: 464px;
+            --dialog-padding: 12px;
+            --dialog-radius: 24px;
+            --dialog-title-gap: 12px;
+            --dialog-copy-gap: 4px;
+            --dialog-footer-gap: 12px;
+            --dialog-scrim-blur: 16px;
+            --dialog-prize-image-width: 272px;
+            --dialog-prize-image-height: 168px;
+            --dialog-prize-image-center: 5px;
+            --dialog-copy-fade: 48px;
+            --dialog-bottom: max(10px, env(safe-area-inset-bottom));
+
+            &[open] {
+                align-items: end;
+                padding-block-end: var(--dialog-bottom);
+            }
+
+            &[data-kind="prize"] {
+                --dialog-media-block: 200px;
+                --dialog-title-gap: 16px;
+                --dialog-footer-gap: 20px;
+                --dialog-prize-available: calc(100dvh - var(--dialog-bottom) - 14px);
+
+                .promo-dialog__scene {
+                    align-self: end;
+                    height: auto;
+                    margin-block-start: 0;
+                }
+
+                .promo-dialog__track { position: relative; }
+
+                .promo-dialog__card {
+                    inset-block: auto 0;
+
+                    &[data-position="current"] {
+                        position: relative;
+                        inset: auto;
+                    }
+
+                    &[data-position="previous"] { translate: calc(-1 * var(--dialog-offset)) 0; }
+                    &[data-position="next"] { translate: var(--dialog-offset) 0; }
+                }
+
+                .promo-dialog__close {
+                    inset: 0 auto auto calc(50% - 30px);
+                }
+            }
+
+            &[data-kind] { --dialog-offset: calc(var(--dialog-inline) + 16px); }
+
+            &__scene { height: min(var(--dialog-block), calc(100dvh - var(--dialog-bottom) - 14px)); }
+
+            .promo-dialog__card {
+                scale: 1;
+
+                &[data-position="previous"],
+                &[data-position="next"] { opacity: 1; }
+            }
+
+            .promo-dialog__close {
+                position: absolute;
+                inset: 0 auto auto calc(50% - 30px);
+                width: 60px;
+                height: 31px;
+                border: 0;
+                background: none;
+                box-shadow: none;
+                touch-action: none;
+
+                span { display: none; }
+
+                &::before {
+                    width: 40px;
+                    height: 4px;
+                    border-radius: 2px;
+                    background: rgb(149 156 170 / 20%);
+                    content: '';
+                }
+            }
+
+            .promo-dialog__arrow {
+                top: 4px;
+                opacity: 0;
+                pointer-events: none;
+
+                &--prev { left: 4px; right: auto; }
+                &--next { right: 4px; left: auto; }
+                &:disabled { opacity: 0; }
+                &:focus-visible { opacity: 1; pointer-events: auto; }
+            }
+        }
+
+        .promo-dialog-card {
+            padding-block-start: 30px;
+            touch-action: none;
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+
+            .promo-dialog-card__visual {
+                flex-basis: min(var(--dialog-media-block), 42dvh);
+
+                .promo-badge {
+                    min-height: 27px;
+                    padding: 8px 12px;
+                    font-size: 8px;
+                    line-height: 11px;
+                }
+            }
+
+            h2 {
+                font-size: 20px;
+                line-height: 24px;
+                letter-spacing: 0px;
+            }
+
+            &__copy { font-size: 14px; line-height: 21px; }
+
+            .promo-button {
+                min-height: 46px;
+                padding: 12px 24px;
+                font-size: 16px;
+                line-height: 19px;
+            }
+        }
+
+        .promo-dialog-card--prize {
+            --external-icon-size: 12px;
+
+            padding: 26px 13px 13px 14px;
+
+            .promo-dialog-card__visual { flex-basis: min(var(--dialog-media-block), 34dvh); }
+
+            h2 { letter-spacing: 0; }
+
+            [data-copy-layout="desktop"] { display: none; }
+            [data-copy-layout="mobile"] { display: block; }
+
+            .promo-dialog-card__cta {
+                font-size: 14px;
+                line-height: 21px;
+
+                .promo-button { padding-block: 11px; }
+            }
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .promo-dialog {
+            --dialog-fade: 200ms;
+        }
+
+        .promo-dialog .promo-dialog__card[data-position] {
+            translate: none;
+            scale: 1;
+            transition: opacity 200ms ease-out, visibility 200ms;
+        }
+
+        .promo-dialog .promo-dialog__card:not([data-position="current"]) {
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+}

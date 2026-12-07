@@ -1,0 +1,63 @@
+---
+import { promoAsset, type Locale } from '@data/site';
+import { snowCopy } from '@data/translations';
+
+interface Props {
+    locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = snowCopy[locale];
+const toggleAttributes = {
+    type: 'button',
+    'aria-label': text.open,
+    'aria-haspopup': 'dialog',
+    'aria-controls': 'promo-snow-panel',
+    'aria-expanded': 'false',
+} as const;
+const modes = [
+    { key: 'storm', icon: 'storm' },
+    { key: 'classic', icon: 'classic' },
+    { key: 'fun', icon: 'classic' },
+    { key: 'off', icon: 'off' },
+];
+---
+
+<button class="promo-snow-toggle promo-snow-toggle--inline" data-snow-inline-toggle {...toggleAttributes}>
+    <span class="promo-icon promo-icon--snow" aria-hidden="true"></span>
+</button>
+<div class="promo-snow-menu" data-snow-menu>
+    <button
+        class="promo-snow-toggle promo-snow-toggle--dock"
+        data-snow-toggle
+        data-snow-label={text.open}
+        data-snow-close-label={text.close}
+        {...toggleAttributes}
+    >
+        <span class="promo-icon promo-icon--snow" aria-hidden="true"></span>
+    </button>
+    <div class="promo-snow-backdrop" data-snow-backdrop aria-hidden="true"></div>
+    <div class="promo-snow-panel" id="promo-snow-panel" data-snow-panel role="dialog" aria-labelledby="promo-snow-title" inert>
+        <div class="promo-snow-panel__heading">
+            <h2 id="promo-snow-title">{text.heading}</h2>
+            <p>{text.description}</p>
+        </div>
+        <div class="promo-snow-panel__options" role="radiogroup" aria-labelledby="promo-snow-title">
+            {modes.map(({ key, icon }, index) => (
+                <label class="promo-snow-option">
+                    <input type="radio" name="promo-snow-mode" value={key} data-snow-mode checked={key === 'storm'} />
+                    <img class="promo-snow-option__preview" src={promoAsset(`snow-preview-${icon}.png`)} width="44" height="44" alt="" />
+                    <span class="promo-snow-option__text">
+                        <strong>{text.options[index][0]}</strong>
+                        <span>{text.options[index][1]}</span>
+                    </span>
+                    <span class="promo-snow-option__check" aria-hidden="true">
+                        <svg width="12" height="9" viewBox="-1 -1 12 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M0 3.733 3.5 7 10 0" />
+                        </svg>
+                    </span>
+                </label>
+            ))}
+        </div>
+    </div>
+</div>

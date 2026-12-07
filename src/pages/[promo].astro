@@ -1,0 +1,22 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { locales, pageIds, pageSlug } from '@data/site';
+import { translations } from '@data/translations';
+import Layout from '@layouts/Layout.astro';
+import Campaign from '@components/sections/Campaign.astro';
+
+export const getStaticPaths = (() => pageIds.flatMap((page) =>
+    locales.map((locale) => ({
+        params: { promo: pageSlug(page, locale) },
+        props: { locale, participant: page === 'participant' },
+    })),
+)) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { locale, participant } = Astro.props;
+const t = translations[locale];
+---
+<Layout lang={locale} title={t.title} description={t.intro}>
+    <Campaign locale={locale} participant={participant} />
+</Layout>

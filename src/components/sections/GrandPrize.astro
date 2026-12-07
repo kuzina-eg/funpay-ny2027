@@ -1,0 +1,138 @@
+---
+import { compactLayoutMedia, pastPcSpecs, pcArticles, pcVideos, promoAsset, type Locale } from '@data/site';
+import { translations } from '@data/translations';
+import { orbShop, prizePoints } from '@data/prize-points';
+
+interface Props {
+    locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translations[locale];
+const mediaKeys = ['current', 'personality', 'roblox', 'wow', 'poe'] as const;
+const tags = [
+    [t.contest, '2026', 'GTA VI'],
+    [t.gifted, '2026', 'Disco Elysium'],
+    [t.gifted, t.prizeEvents[0], 'Roblox'],
+    [t.gifted, t.prizeEvents[1], 'WoW'],
+    [t.gifted, t.prizeEvents[2], 'POE'],
+];
+const slides = t.pcs.map(([title, copy], index) => ({
+    title,
+    paragraphs: copy.split('\n'),
+    specs: index === 0 ? t.pcSpecs : pastPcSpecs[index],
+    article: pcArticles[index],
+    video: pcVideos[index],
+    media: mediaKeys[index],
+    caseArt: index === 0 ? 'slider-pc' : `slider-case-${mediaKeys[index]}`,
+    tags: tags[index],
+    points: prizePoints[locale][index],
+}));
+---
+
+<section class="promo-feature promo-tile" id="grand-prize" data-snow-cap="desktop-section" data-promo-slider>
+    <div class="promo-feature__header">
+        <h2 class="promo-heading">{t.mainPrize[0]} <span>{t.mainPrize[1]}</span></h2>
+        <div class="promo-feature__navigation">
+            <button type="button" class="promo-round promo-round--arrow promo-feature__prev" data-slide-step="-1" aria-label={t.previous} disabled><i class="promo-chevron promo-chevron--left" aria-hidden="true"></i></button>
+            <span class="promo-feature__count"><span data-slide-count aria-live="polite">01 / 05</span></span>
+            <button type="button" class="promo-round promo-round--arrow promo-feature__next" data-slide-step="1" aria-label={t.next}><i class="promo-chevron" aria-hidden="true"></i></button>
+        </div>
+    </div>
+
+    <div class="promo-feature__viewport" data-slide-viewport data-snow-cap="mobile-section">
+        <div class="promo-feature__track" data-slide-track>
+            {slides.map(({ title, paragraphs, specs, article, video, media, caseArt, tags, points }, index) => (
+                <article class:list={['promo-feature__slide', `promo-feature__slide--${media}`, index === 0 && 'is-active']} data-slide-item inert={index !== 0}>
+                    <div class="promo-feature__summary">
+                        <div class="promo-feature__tags">
+                            {tags.map((tag, tagIndex) => <span class:list={['promo-tag', index === 0 && tagIndex === 0 && 'promo-tag--fun']}>{tag}</span>)}
+                        </div>
+                        <div class="promo-feature__copy">
+                            <h3>{title}</h3>
+                            <p>{paragraphs.map((part, partIndex) => <>{partIndex > 0 && <br class="promo-feature__desktop-break">}{partIndex > 0 && ' '}{part}</>)}</p>
+                            {article && (
+                                <a class="promo-button promo-button--glass" href={article} target="_blank" rel="noopener">{t.morePc}</a>
+                            )}
+                        </div>
+                    </div>
+
+                    <div class="promo-feature__presentation">
+                        <div class:list={['promo-showcase', 'promo-feature__showcase', media === 'personality' && 'promo-feature__showcase--personality', index === 0 && 'promo-showcase--lit']} data-pc-showcase>
+                            <div class="promo-showcase__glow" aria-hidden="true"></div>
+                            {index === 0 && <div class="promo-showcase__rgb" aria-hidden="true"></div>}
+                            <div class="promo-showcase__pedestal" aria-hidden="true"></div>
+                            <picture>
+                                <source media={compactLayoutMedia} srcset={promoAsset(`${caseArt}-mobile.webp`)} width={media === 'personality' ? 640 : 581} height={media === 'personality' ? 500 : 438}>
+                                <img class="promo-feature__pc" src={promoAsset(`${caseArt}.webp`)} alt="" width="736" height="752" loading={index === 0 ? 'eager' : 'lazy'}>
+                            </picture>
+                            {index === 0 && (
+                                <>
+                                    <picture class="promo-feature__light-layer" aria-hidden="true">
+                                        <source media={compactLayoutMedia} srcset={promoAsset(`${caseArt}-mobile.webp`)} width="581" height="438">
+                                        <img class="promo-feature__pc promo-feature__pc-light" src={promoAsset(`${caseArt}.webp`)} alt="" width="736" height="752">
+                                    </picture>
+                                    <button type="button" class="promo-power" data-pc-power aria-pressed="false" aria-label={t.pcLight}><span class="promo-power__face" aria-hidden="true"></span><span class="promo-icon promo-icon--power" aria-hidden="true"></span></button>
+                                </>
+                            )}
+                            {points.map((copy, pointIndex) => {
+                                const id = `promo-point-${media}-${pointIndex + 1}`;
+                                return (
+                                    <div class:list={['promo-hotspot', id]} data-hotspot>
+                                        <button type="button" class="promo-hotspot__button" data-hotspot-toggle aria-label={`${t.point} (${pointIndex + 1}/${points.length})`} aria-expanded="false" aria-controls={id}><span aria-hidden="true"></span></button>
+                                        <p id={id} class="promo-hotspot__tip" data-hotspot-tip inert>
+                                            {typeof copy === 'string' ? copy : <>{copy.before}<a href={orbShop} target="_blank" rel="noopener">{copy.link}<span class="promo-icon promo-icon--external" aria-hidden="true"></span></a>{copy.after}</>}
+                                        </p>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    <div class="promo-feature__specs">
+                        <p class="promo-feature__tip" data-snow-cap={index === 0 ? 'mobile-tip' : undefined}><span class="promo-icon promo-icon--touch" aria-hidden="true"></span>{t.tip}</p>
+                        {specs && (
+                            <ul class="promo-feature__spec-grid">
+                                {specs.map((spec, specIndex) => (
+                                    <li class:list={[index === 0 && specIndex === 3 && 'is-console']}>
+                                        {spec.split('\n').map((part, partIndex) => <>{partIndex > 0 && <br class="promo-feature__desktop-break">}{partIndex > 0 && ' '}{part}</>)}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <picture class="promo-feature__detail">
+                            <source media={compactLayoutMedia} srcset={promoAsset(`slider-photo-${media}-mobile.webp`)} width="656" height="200">
+                            <img src={promoAsset(`slider-photo-${media}.webp`)} alt="" width="660" height={media === 'personality' ? 273 : 341} loading="lazy">
+                        </picture>
+                        {video && (
+                            <a class="promo-feature__video" href={video} target="_blank" rel="noopener">
+                                <span class="promo-feature__video-copy"><small>{t.video}</small><strong>{index === 0 ? t.videoTitle : t.prizeVideoTitle}</strong></span>
+                                <span class="promo-feature__video-preview">
+                                    <picture>
+                                        <source media={compactLayoutMedia} srcset={promoAsset(`slider-video-${media}-mobile.webp`)} width="274" height="200">
+                                        <img src={promoAsset(`slider-video-${media}.webp`)} alt="" width="328" height="238" loading="lazy">
+                                    </picture>
+                                    <span class="promo-feature__video-play" aria-hidden="true"><i class="promo-icon promo-icon--play"></i></span>
+                                </span>
+                            </a>
+                        )}
+                        {media === 'personality' && (
+                            <picture class="promo-feature__detail promo-feature__poster">
+                                <source media={compactLayoutMedia} srcset={promoAsset('slider-video-personality-mobile.webp')} width="651" height="200">
+                                <img src={promoAsset('slider-video-personality.webp')} alt="" width="655" height="273" loading="lazy">
+                            </picture>
+                        )}
+                    </div>
+                </article>
+            ))}
+        </div>
+    </div>
+
+    <nav class="promo-feature__pagination" aria-label={t.mainPrize.join(' ')}>
+        {t.pcs.map(([title], index) => (
+            <button class="promo-feature__page" type="button" data-slide-to={index} aria-current={index === 0 ? 'true' : undefined}>
+                <span>{title}</span>
+            </button>
+        ))}
+    </nav>
+</section>

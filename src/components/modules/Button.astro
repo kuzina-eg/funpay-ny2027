@@ -1,0 +1,21 @@
+---
+type Props = {
+    class?: string;
+} & (
+    | { type: 'link'; href: string }
+    | { type?: 'button' | 'submit'; disabled?: boolean }
+);
+
+const props = Astro.props;
+const classes = ['ui-button', props.class];
+---
+
+{props.type === 'link' ? (
+    <a class:list={classes} href={props.href}>
+        <span class="ui-button__text"><slot /></span>
+    </a>
+) : (
+    <button class:list={classes} type={props.type ?? 'button'} disabled={props.disabled}>
+        <span class="ui-button__text"><slot /></span>
+    </button>
+)}

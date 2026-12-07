@@ -1,0 +1,104 @@
+---
+import { campaignEnd, compactLayoutMedia, promoAsset, sampleTicketCount, type Locale } from '@data/site';
+import { campaignTabsCopy, translations } from '@data/translations';
+
+interface Props {
+    locale: Locale;
+    participant: boolean;
+}
+
+const { locale, participant } = Astro.props;
+const t = translations[locale];
+const units = ['days', 'hours', 'minutes', 'seconds'];
+const localized = locale !== 'ru';
+const heroLayers = [
+    { file: 'hero-base' },
+    { file: 'hero-lid', lid: true },
+    { file: 'hero-glow', glow: true },
+    { file: localized ? 'hero-front-localized' : 'hero-front' },
+];
+---
+
+<section class="promo-landing">
+    <div class="promo-landing__art promo-tile" data-snow-cap="hero">
+        <h1 class="promo-sr">{t.title}</h1>
+        <div class="promo-landing__artwork" aria-hidden="true">
+            <div class="promo-landing__illustration">
+                {heroLayers.map(({ file, lid, glow }) => (
+                    <picture data-loot-lid={lid ? '' : undefined} data-loot-glow={glow ? '' : undefined}>
+                        <source media={compactLayoutMedia} srcset={promoAsset(`${file}-mobile.webp`)} width="704" height="524">
+                        <img src={promoAsset(`${file}.webp`)} alt="" fetchpriority="high" width="1680" height="1000">
+                    </picture>
+                ))}
+            </div>
+            <picture class="promo-landing__ice">
+                <source media={compactLayoutMedia} srcset={promoAsset('hero-ice-mobile.webp')} width="812" height="480">
+                <img src={promoAsset('hero-ice.webp')} alt="" width="1688" height="996">
+            </picture>
+            <img class="promo-landing__shard" src={promoAsset('hero-shard.webp')} alt="" width="114" height="120" data-snow-cutout>
+        </div>
+        {localized && <strong class="promo-landing__art-title" aria-hidden="true">{t.title}</strong>}
+        <div class="promo-landing__burst" data-loot-burst={promoAsset('')} aria-hidden="true"></div>
+        <button class="promo-landing__chest" type="button" data-loot-chest aria-label={t.openChest} hidden></button>
+    </div>
+
+    <article class="promo-landing__grand promo-tile" data-snow-cap>
+        <span class="promo-badge">{t.mainPrize.join(' ')}</span>
+        <h2>{t.pcs[0][0]}</h2>
+        <div class="promo-showcase promo-landing__showcase" aria-hidden="true">
+            <div class="promo-landing__pc-glow"></div>
+            <div class="promo-showcase__pedestal"></div>
+            <picture class="promo-landing__pc">
+                <source media={compactLayoutMedia} srcset={promoAsset('hero-pc-mobile.webp')} width="483" height="440">
+                <img src={promoAsset('hero-pc.webp')} alt="" width="674" height="614" fetchpriority="high">
+            </picture>
+        </div>
+        <div class="promo-landing__grand-footer">
+            <p><span>RTX 5090 · 96 GB RAM</span><span>6 TB SSD · {t.consoleInside}</span></p>
+            <a class="promo-button promo-button--glass" href="#grand-prize">{t.seePrizes}</a>
+        </div>
+    </article>
+
+    <article class="promo-landing__enter promo-tile" data-snow-cap>
+        {participant
+            ? <a class="promo-button promo-button--fun" href="#grand-prize">{t.seePrizes}</a>
+            : <a class="promo-button promo-button--fun" href="#campaign-tabs" data-promo-tab="rules">{t.enter}</a>}
+        <div class="promo-landing__pitch">
+            <p><strong>{t.intro}</strong></p>
+            <p>{t.subtitle}</p>
+        </div>
+    </article>
+
+    <article class="promo-landing__tickets promo-tile" data-snow-cap>
+        <div class="promo-landing__ticket-actions">
+            <a class="promo-round promo-round--blue" href="#campaign-tabs" data-promo-tab="tickets" aria-label={t.myTickets}>
+                <img src={promoAsset('icon-ticket.png')} alt="" width="24" height="24">
+            </a>
+            <a class="promo-round promo-round--glass" href="#campaign-tabs" data-promo-tab="overview" aria-label={campaignTabsCopy[locale].tabs.overview}>
+                <img src={promoAsset('icon-funpay.png')} alt="" width="24" height="24">
+            </a>
+        </div>
+        <div class="promo-landing__ticket-number">
+            <strong data-promo-ticket-count>{participant ? sampleTicketCount : 0}</strong>
+            <span>{t.myTickets}</span>
+        </div>
+    </article>
+
+    <article class="promo-landing__clock promo-tile" data-snow-cap>
+        <div class="promo-countdown" data-countdown={campaignEnd}>
+            <p class="promo-countdown__title">{t.countdown}</p>
+            <div class="promo-countdown__numbers">
+                {units.map((unit, index) => (
+                    <div class="promo-countdown__cell">
+                        <span class="promo-countdown__value" data-unit={unit}>00</span>
+                        <span>{t.time[index]}</span>
+                    </div>
+                ))}
+            </div>
+        </div>
+        <div class="promo-landing__clock-footer">
+            <p>{t.wait}</p>
+            <a class="promo-button promo-button--glass" href="#snow-settings" data-promo-snow>{t.boredom}</a>
+        </div>
+    </article>
+</section>

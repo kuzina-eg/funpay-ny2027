@@ -1,0 +1,69 @@
+---
+import { marketplace, prizeAssets, prizeImage, type Locale } from '@data/site';
+import { prizeDialogCopy, prizeDialogLinks } from '@data/prize-dialog';
+import { prizeCountLabel, translations } from '@data/translations';
+
+interface Props {
+    locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translations[locale];
+
+function descriptionParts(paragraphs: string[], links: readonly string[]) {
+    let linkIndex = 0;
+    return paragraphs.map((paragraph) => paragraph.split(/\[([^\]]+)\]/u).map((text, index) => ({
+        text,
+        href: index % 2 === 1 ? links[linkIndex++] : undefined,
+    })));
+}
+---
+
+<dialog class="promo-dialog" id="promo-dialog" data-promo-dialog data-kind="prize" aria-labelledby="promo-dialog-title">
+    <div class="promo-dialog__scene">
+        <button class="promo-dialog__close promo-round promo-round--glass" type="button" data-dialog-close aria-label={t.close} autofocus><span class="promo-icon promo-icon--close" aria-hidden="true"></span></button>
+        <div class="promo-dialog__track" data-dialog-track></div>
+        <button class="promo-dialog__arrow promo-dialog__arrow--prev promo-round promo-round--arrow" type="button" data-dialog-step="-1" aria-label={t.previous}><i class="promo-chevron" aria-hidden="true"></i></button>
+        <button class="promo-dialog__arrow promo-dialog__arrow--next promo-round promo-round--arrow" type="button" data-dialog-step="1" aria-label={t.next}><i class="promo-chevron" aria-hidden="true"></i></button>
+    </div>
+    <p class="promo-dialog__status" data-dialog-status aria-live="polite"></p>
+</dialog>
+
+{prizeAssets.map(({ key, count }, index) => {
+    const { title, description, mobileDescription } = prizeDialogCopy[locale][key];
+    const layouts = mobileDescription ? [
+        { copy: description, layout: 'desktop' },
+        { copy: mobileDescription, layout: 'mobile' },
+    ] : [{ copy: description, layout: undefined }];
+
+    return (
+        <template data-dialog-template="prize" data-dialog-index={index}>
+            <article class="promo-dialog-card promo-dialog-card--prize">
+                <div class="promo-dialog-card__visual">
+                    <span class="promo-badge">{prizeCountLabel(count, locale)}</span>
+                    <picture>
+                        <source media="(max-width: 680px)" srcset={prizeImage(key, locale, 'dialog', true)} width="544" height="336">
+                        <img src={prizeImage(key, locale, 'dialog')} alt="" width="640" height="396" loading="lazy" decoding="async">
+                    </picture>
+                </div>
+                <h2>{title}</h2>
+                <div class="promo-dialog-card__copy" data-dialog-scroll>
+                    {layouts.map(({ copy, layout }) => (
+                        <div data-copy-layout={layout}>
+                            {descriptionParts(copy, prizeDialogLinks[key]).map((parts) => (
+                                <p>{parts.map(({ text, href }) => href
+                                    ? <a href={href} target="_blank" rel="noopener">{text}<span class="promo-icon promo-icon--external" aria-hidden="true"></span></a>
+                                    : text
+                                )}</p>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+                <div class="promo-dialog-card__cta">
+                    <p>{t.prizeCta}</p>
+                    <a class="promo-button promo-button--primary" href={marketplace} target="_blank" rel="noopener">{t.buy}</a>
+                </div>
+            </article>
+        </template>
+    );
+})}

@@ -1,0 +1,42 @@
+---
+import { defaultLocale, locales, pageIds, pageSlug, type Locale, type PageId } from '@data/site';
+import Layout from '@layouts/Layout.astro';
+
+const title = 'Страницы Лутереи';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const languageNames = { ru: 'Русский', en: 'English', uk: 'Українська' } satisfies Record<Locale, string>;
+const pages = {
+    home: { title: 'Для неучастника', description: 'По умолчанию открыты «Условия»', hash: '' },
+    participant: { title: 'Для участника', description: 'Вкладка «Билеты» с демонстрационными заказами', hash: '' },
+    rules: { title: 'Условия акции', description: 'Переход сразу к вкладке «Условия»', hash: '#rules' },
+} satisfies Record<PageId, { title: string; description: string; hash: string }>;
+---
+<Layout lang={defaultLocale} title={title} description="Список страниц Лутереи на русском, английском и украинском языках.">
+    <div class="promo-page-index">
+        <h1 id="promo-page-index-title">{title}</h1>
+        <nav class="promo-page-index__pages" aria-labelledby="promo-page-index-title">
+            {pageIds.map((page) => (
+                <section class="promo-page-index__page promo-tile" aria-labelledby={`promo-index-${page}`}>
+                    <div class="promo-page-index__copy">
+                        <h2 id={`promo-index-${page}`}>{pages[page].title}</h2>
+                        <p>{pages[page].description}</p>
+                    </div>
+                    <ul class="promo-page-index__links">
+                        {locales.map((locale) => (
+                            <li>
+                                <a
+                                    class="promo-button promo-button--glass"
+                                    href={`${base}${pageSlug(page, locale)}.html${pages[page].hash}`}
+                                    lang={locale}
+                                    hreflang={locale}
+                                    target="_blank"
+                                    rel="noopener"
+                                >{languageNames[locale]}</a>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ))}
+        </nav>
+    </div>
+</Layout>

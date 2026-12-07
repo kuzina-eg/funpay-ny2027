@@ -1,0 +1,31 @@
+---
+import type { Locale } from '@data/site';
+import '@styles/style.scss';
+
+interface Props {
+    lang: Locale;
+    title: string;
+    description: string;
+}
+
+const { lang, title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content={description}>
+        <title>{title}</title>
+        <link rel="icon" href="data:,">
+        {import.meta.env.DEV && <link rel="stylesheet" href="/717/css/main.css">}
+    </head>
+    <body>
+        <slot name="header" />
+        <main class="funpay-ny2027" lang={lang}>
+            <slot />
+        </main>
+        <script src="../scripts/app.js"></script>
+    </body>
+</html>

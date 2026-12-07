@@ -1,0 +1,38 @@
+---
+import { compactLayoutMedia, prizeAssets, prizeImage, type Locale } from '@data/site';
+import { prizeCountLabel, translations } from '@data/translations';
+
+interface Props {
+    locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translations[locale];
+const droplets = Array.from({ length: 10 });
+---
+
+<section class="promo-prizes promo-tile" id="prizes" data-snow-cap="desktop-section">
+    <h2 class="promo-heading">{t.extraPrizes[0]} <span>{t.extraPrizes[1]}</span></h2>
+    <div class="promo-prizes__grid" data-prize-grid>
+        {prizeAssets.map(({ key, count }, index) => (
+            <button type="button" class="promo-prize-card" data-open-prize={index} data-prize-card data-prize-thaw="frozen" data-snow-cap="prize">
+                <span class="promo-prize-card__art">
+                    <picture>
+                        <source media={compactLayoutMedia} srcset={prizeImage(key, locale, 'grid', true)} width="280" height="160">
+                        <img src={prizeImage(key, locale, 'grid')} alt="" width="442" height="240" loading="lazy">
+                    </picture>
+                </span>
+                <span class="promo-prize-card__name">{t.prizes[index]}</span>
+                <span class="promo-badge">{prizeCountLabel(count, locale)}</span>
+                <span class="promo-prize-card__effects" aria-hidden="true">
+                    <i class="promo-prize-card__veil"></i>
+                    <i class="promo-prize-card__haze"></i>
+                    <i class="promo-prize-card__ice"></i>
+                    <i class="promo-prize-card__crystals"></i>
+                    <span class="promo-prize-card__droplets">{droplets.map(() => <i></i>)}</span>
+                    <i class="promo-prize-card__shine"></i>
+                </span>
+            </button>
+        ))}
+    </div>
+</section>

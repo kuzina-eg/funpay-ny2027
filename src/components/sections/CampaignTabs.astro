@@ -1,0 +1,168 @@
+---
+import { pageSlug, sampleTicketCount, sampleTicketOrders, type Locale } from '@data/site';
+import { campaignTabsCopy } from '@data/translations';
+
+const tabNames = ['overview', 'tickets', 'rules', 'faq'] as const;
+interface Props {
+    locale: Locale;
+    participant: boolean;
+}
+
+const { locale, participant } = Astro.props;
+const initialTab = participant ? 'tickets' : 'rules';
+const ticketCount = participant ? sampleTicketCount : 0;
+const copy = campaignTabsCopy[locale];
+const overviewItems = locale === 'ru' ? [
+    { ...copy.overview[0], text: copy.overview[0].text.replace(' и покупатель', '\nи покупатель') },
+    { title: copy.overview[1].title.replace(' — ', '\n— '), text: copy.overview[1].text.replace(' Накопить', '\nНакопить') },
+] : copy.overview;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const asset = (name: string) => `${base}img/lng26/${name}`;
+const rulesHref = `${base}${pageSlug('rules', locale)}.html#rules`;
+const buyHref = 'https://funpay.com/';
+const sellHref = 'https://funpay.com/orders/trade';
+const socials = [
+    { label: copy.actions.vk, href: 'https://vk.com/funpay' },
+    { label: 'Telegram', href: 'https://t.me/funpay_invite_bot?start=funpaytg' },
+    { label: 'Twitch', href: 'https://www.twitch.tv/funpay_com' },
+];
+const plurals = new Intl.PluralRules(locale);
+const ticketWord = (count: number) => {
+    const form = plurals.select(count);
+    return form in copy.tickets ? copy.tickets[form as 'one' | 'few' | 'many' | 'other'] : copy.tickets.other;
+};
+const ticketLine = (start: number, count: number) => Array.from({ length: count }, (_, index) => {
+    const number = String(start + index).padStart(8, '0');
+    return `№\u00a0${number.slice(0, 4)}\u00a0${number.slice(4)}`;
+}).join(', ');
+const participantCount = 48312;
+const formatNumber = new Intl.NumberFormat(locale);
+const number = (index: number) => String(index + 1).padStart(2, '0');
+---
+
+<section class="campaign-tabs" id="campaign-tabs" aria-label={copy.label} data-campaign-tabs data-campaign-participant={participant ? '' : undefined} data-snow-cap="section">
+    <div class="campaign-tabs__header">
+        <div class="campaign-tabs__strip" data-campaign-tab-strip role="tablist" aria-label={copy.label}>
+            <span class="campaign-tabs__pill" data-campaign-pill aria-hidden="true"></span>
+            {tabNames.map((name) => (
+                <button
+                    class="campaign-tabs__tab"
+                    data-campaign-tab={name}
+                    type="button"
+                    role="tab"
+                    id={`campaign-tab-${name}`}
+                    aria-controls={`campaign-panel-${name}`}
+                    aria-selected={initialTab === name ? 'true' : 'false'}
+                    tabindex={initialTab === name ? 0 : -1}
+                >{copy.tabs[name]}</button>
+            ))}
+        </div>
+        <p class="campaign-tabs__balance" data-campaign-balance hidden={initialTab !== 'tickets'}>
+            {copy.stats.you} <span data-campaign-ticket-number>{formatNumber.format(ticketCount)}</span><span data-campaign-ticket-word data-zero={ticketWord(0)} data-sample={ticketWord(sampleTicketCount)}> {ticketWord(ticketCount)}</span>
+        </p>
+    </div>
+
+    <div class="campaign-tabs__panels" data-campaign-panels>
+        <div class="campaign-tabs__panel campaign-tabs__panel--overview" data-campaign-panel="overview" id="campaign-panel-overview" role="tabpanel" aria-labelledby="campaign-tab-overview" tabindex="0" hidden>
+            {overviewItems.map((item, index) => (
+                <article class="campaign-tabs__card campaign-tabs__card--overview" data-campaign-enter>
+                    <div class="campaign-tabs__frost-art" aria-hidden="true">
+                        <span class="campaign-tabs__frost-haze"></span>
+                        <span class="campaign-tabs__frost-ice"></span>
+                    </div>
+                    <p class="campaign-tabs__number" aria-hidden="true">{number(index)}</p>
+                    <h3 class="campaign-tabs__title">{item.title}</h3>
+                    <p class="campaign-tabs__description">{item.text}</p>
+                </article>
+            ))}
+            <div class="campaign-tabs__stats">
+                <div class="campaign-tabs__stat" data-campaign-enter>
+                    <p class="campaign-tabs__stat-label">{copy.stats.you}</p>
+                    <p class="campaign-tabs__stat-value"><span data-campaign-overview-tickets>{formatNumber.format(ticketCount)}</span><span data-campaign-ticket-word data-sample={ticketWord(sampleTicketCount)}> {ticketWord(ticketCount)}</span></p>
+                </div>
+                <div class="campaign-tabs__stat" data-campaign-enter>
+                    <p class="campaign-tabs__stat-label"><span class="campaign-tabs__stat-label-wide">{copy.stats.allParticipants}</span><span class="campaign-tabs__stat-label-narrow">{copy.stats.participants}</span></p>
+                    <p class="campaign-tabs__stat-value" data-campaign-participants={participantCount}>{formatNumber.format(participantCount)}</p>
+                </div>
+                <div class="campaign-tabs__stat campaign-tabs__stat--wide" data-campaign-enter>
+                    <p class="campaign-tabs__stat-label">{copy.stats.perPerson}</p>
+                    <p class="campaign-tabs__stat-value">{copy.stats.maximum}</p>
+                </div>
+                {!participant && <a class="campaign-tabs__action campaign-tabs__action--join" data-campaign-select="rules" href="#rules" data-campaign-enter>{copy.stats.join}</a>}
+            </div>
+        </div>
+
+        <div class="campaign-tabs__panel campaign-tabs__panel--tickets" data-campaign-panel="tickets" id="campaign-panel-tickets" role="tabpanel" aria-labelledby="campaign-tab-tickets" tabindex="0" data-sample-tickets={sampleTicketCount} hidden={initialTab !== 'tickets'}>
+            <article class="campaign-tabs__empty" data-campaign-empty data-campaign-enter hidden={participant}>
+                <div class="campaign-tabs__ticket-art" aria-hidden="true">
+                    <span class="campaign-tabs__ticket-glow"></span>
+                    <span class="campaign-tabs__ticket-arrows"></span>
+                    <div class="campaign-tabs__ticket-shadow"><div class="campaign-tabs__ticket"><span>0</span>{ticketWord(0)}</div></div>
+                    <img class="campaign-tabs__ticket-snow" src={asset('ticket-snowflake.webp')} width="128" height="128" alt="" />
+                </div>
+                <div class="campaign-tabs__empty-copy">
+                    <h3 class="campaign-tabs__title">{copy.tickets.emptyTitle}</h3>
+                    <p class="campaign-tabs__description">{copy.tickets.emptyText}</p>
+                    <div class="campaign-tabs__actions">
+                        <a class="campaign-tabs__action campaign-tabs__action--blue" href={buyHref} target="_blank" rel="noopener">{copy.actions.buy}</a>
+                        <a class="campaign-tabs__action" href={sellHref} target="_blank" rel="noopener">{copy.actions.sell}</a>
+                    </div>
+                </div>
+            </article>
+            <div class="campaign-tabs__orders-viewport" data-campaign-ticket-list hidden={!participant} tabindex="0" role="region" aria-label={copy.tickets.list}>
+                <ul class="campaign-tabs__orders">
+                    {sampleTicketOrders.map((order) => (
+                        <li class="campaign-tabs__order" data-campaign-enter>
+                            <div class="campaign-tabs__order-title">
+                                <h3>#{order.id}</h3>
+                                <p>{order.count} {ticketWord(order.count)}</p>
+                            </div>
+                            <p class="campaign-tabs__description">{ticketLine(order.start, order.count)}</p>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+
+        <div class="campaign-tabs__panel campaign-tabs__panel--rules" data-campaign-panel="rules" id="campaign-panel-rules" role="tabpanel" aria-labelledby="campaign-tab-rules" tabindex="0" hidden={initialTab !== 'rules'}>
+            {copy.rules.map((item, index) => (
+                <article class="campaign-tabs__card campaign-tabs__card--rule" data-campaign-enter data-snow-cap={index === 1 ? 'mobile-rule' : undefined}>
+                    <p class="campaign-tabs__number" aria-hidden="true">{number(index)}</p>
+                    <h3 class="campaign-tabs__title">{item.title}</h3>
+                    <p class="campaign-tabs__description">{item.text}</p>
+                    {item.note && <p class="campaign-tabs__note">{item.note}</p>}
+                    {index === 0 && (
+                        <div class="campaign-tabs__actions">
+                            <a class="campaign-tabs__action campaign-tabs__action--blue" href={buyHref} target="_blank" rel="noopener" data-snow-cap="desktop-action">{copy.actions.buy}</a>
+                            <a class="campaign-tabs__action" href={sellHref} target="_blank" rel="noopener">{copy.actions.sell}</a>
+                        </div>
+                    )}
+                    {index === 1 && (
+                        <div class="campaign-tabs__socials">
+                            {socials.map((social) => <a class="campaign-tabs__social" href={social.href} target="_blank" rel="noopener">{social.label}</a>)}
+                        </div>
+                    )}
+                </article>
+            ))}
+        </div>
+
+        <div class="campaign-tabs__panel campaign-tabs__panel--faq" data-campaign-panel="faq" id="campaign-panel-faq" role="tabpanel" aria-labelledby="campaign-tab-faq" tabindex="0" hidden>
+            {copy.faq.map((item, index) => (
+                <article class="campaign-tabs__faq-item" data-campaign-enter>
+                    <h3>
+                        <button class="campaign-tabs__question" data-campaign-question type="button" aria-expanded={index === 0 ? 'true' : 'false'} aria-controls={`campaign-answer-${index}`}>
+                            <span class="campaign-tabs__question-copy">
+                                <span class="campaign-tabs__question-number" aria-hidden="true">{number(index)}</span>
+                                <span>{item.question}</span>
+                            </span>
+                            <span class="promo-chevron campaign-tabs__chevron" aria-hidden="true"></span>
+                        </button>
+                    </h3>
+                    <div class="campaign-tabs__answer" id={`campaign-answer-${index}`} inert={index !== 0}>
+                        <div><p>{item.answer}{'rulesLink' in item && <a href={rulesHref} target="_blank" rel="noopener">{item.rulesLink}<span class="promo-icon promo-icon--external" aria-hidden="true"></span></a>}</p></div>
+                    </div>
+                </article>
+            ))}
+        </div>
+    </div>
+</section>
