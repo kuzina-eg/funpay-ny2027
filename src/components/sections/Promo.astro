@@ -10,35 +10,88 @@ interface Props {
 const { locale, participant } = Astro.props;
 const t = translations[locale];
 const units = ['days', 'hours', 'minutes', 'seconds'];
+const keepTogether = (value: string) => value.replaceAll(/[ \n]/g, '\u00a0');
 const localized = locale !== 'ru';
-const heroLayers = [
-    { file: 'hero-base' },
-    { file: 'hero-lid', lid: true },
-    { file: 'hero-glow', glow: true },
-    { file: localized ? 'hero-front-localized' : 'hero-front' },
+const titleRows = [
+    { start: 0, count: 7 },
+    { start: 7, count: 3, chest: true },
+    { start: 10, count: 8 },
 ];
+const localizedWords = t.title.toLocaleUpperCase(locale).split(' ');
 ---
 
 <section class="promo-landing">
-    <div class="promo-landing__art promo-tile" data-snow-cap="hero">
+    <div class="promo-landing__art promo-tile" data-loot-scene>
         <h1 class="promo-sr">{t.title}</h1>
         <div class="promo-landing__artwork" aria-hidden="true">
             <div class="promo-landing__illustration">
-                {heroLayers.map(({ file, lid, glow }) => (
-                    <picture data-loot-lid={lid ? '' : undefined} data-loot-glow={glow ? '' : undefined}>
-                        <source media={compactLayoutMedia} srcset={promoAsset(`${file}-mobile.webp`)} width="704" height="524">
-                        <img src={promoAsset(`${file}.webp`)} alt="" fetchpriority="high" width="1680" height="1000">
+                <picture>
+                    <source media={compactLayoutMedia} srcset={promoAsset('hero-base-mobile.webp')} width="704" height="524">
+                    <img src={promoAsset('hero-base.webp')} alt="" fetchpriority="high" width="1680" height="1000">
+                </picture>
+                <div class="promo-landing__chest-motion" data-loot-motion>
+                    <picture data-loot-lid>
+                        <source media={compactLayoutMedia} srcset={promoAsset('hero-lid-mobile.webp')} width="704" height="524">
+                        <img src={promoAsset('hero-lid.webp')} alt="" width="1680" height="1000">
                     </picture>
+                    <picture class="promo-landing__chest-glow" data-loot-glow>
+                        <source media={compactLayoutMedia} srcset={promoAsset('hero-glow-mobile.webp')} width="348" height="260">
+                        <img src={promoAsset('hero-glow.webp')} alt="" width="660" height="496">
+                    </picture>
+                    <picture>
+                        <source media={compactLayoutMedia} srcset={promoAsset('hero-front-mobile.webp')} width="704" height="524">
+                        <img src={promoAsset('hero-front.webp')} alt="" width="1680" height="1000">
+                    </picture>
+                    <span class="promo-landing__loot-origin" data-loot-origin></span>
+                </div>
+                {!localized && (
+                    <div class="promo-landing__lettering">
+                        {titleRows.map(({ start, count, chest }) => (
+                            <div
+                                class={chest ? 'promo-landing__chest-motion' : 'promo-landing__word-motion'}
+                                data-loot-motion={chest ? '' : undefined}
+                            >
+                                {Array.from({ length: count }, (_, index) => (
+                                    <span class="promo-landing__letter" data-loot-letter={start + index} data-loot-gold={chest ? '' : undefined}>
+                                        <span class="promo-landing__letter-paint"></span>
+                                    </span>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                )}
+                <div class="promo-landing__chest-motion promo-landing__sparks" data-loot-motion>
+                    {Array.from({ length: 28 }, () => <span class="promo-landing__spark"></span>)}
+                </div>
+                {Array.from({ length: 6 }, (_, index) => (
+                    <span class="promo-landing__coin" data-loot-coin={index}></span>
                 ))}
             </div>
             <picture class="promo-landing__ice">
-                <source media={compactLayoutMedia} srcset={promoAsset('hero-ice-mobile.webp')} width="812" height="480">
-                <img src={promoAsset('hero-ice.webp')} alt="" width="1688" height="996">
+                <source media={compactLayoutMedia} srcset={promoAsset('hero-ice-mobile.webp')} width="880" height="608">
+                <img src={promoAsset('hero-ice.webp')} alt="" width="2100" height="1160">
             </picture>
-            <img class="promo-landing__shard" src={promoAsset('hero-shard.webp')} alt="" width="114" height="120" data-snow-cutout>
         </div>
-        {localized && <strong class="promo-landing__art-title" aria-hidden="true">{t.title}</strong>}
-        <div class="promo-landing__burst" data-loot-burst={promoAsset('')} aria-hidden="true"></div>
+        {localized && (
+            <strong class="promo-landing__art-title" aria-hidden="true">
+                {localizedWords.map((word, wordIndex) => (
+                    <Fragment>
+                        {wordIndex > 0 && ' '}
+                        <span class="promo-landing__title-word">
+                            {Array.from(word, (letter, index) => (
+                                <span
+                                    class="promo-landing__title-letter"
+                                    data-loot-letter={localizedWords.slice(0, wordIndex).join('').length + index}
+                                    data-loot-gold={wordIndex === 1 && index < (locale === 'en' ? 4 : 3) ? '' : undefined}
+                                >
+                                    <span class="promo-landing__letter-paint">{letter}</span>
+                                </span>
+                            ))}
+                        </span>
+                    </Fragment>
+                ))}
+            </strong>
+        )}
         <button class="promo-landing__chest" type="button" data-loot-chest aria-label={t.openChest} hidden></button>
     </div>
 
@@ -54,15 +107,21 @@ const heroLayers = [
             </picture>
         </div>
         <div class="promo-landing__grand-footer">
-            <p><span>RTX 5090 · 96 GB RAM</span><span>6 TB SSD · {t.consoleInside}</span></p>
+            <p>
+                <span>{keepTogether(t.pcSpecs[0])} · {keepTogether(t.pcSpecs[1])}</span>
+                <span>{keepTogether(t.pcSpecs[2])} · {keepTogether(t.pcSpecs[3])}</span>
+            </p>
             <a class="promo-button promo-button--glass" href="#grand-prize">{t.seePrizes}</a>
         </div>
     </article>
 
     <article class="promo-landing__enter promo-tile" data-snow-cap>
-        {participant
-            ? <a class="promo-button promo-button--fun" href="#grand-prize">{t.seePrizes}</a>
-            : <a class="promo-button promo-button--fun" href="#campaign-tabs" data-promo-tab="rules">{t.enter}</a>}
+        {!participant && (
+            <button type="button" class="promo-button promo-button--fun" data-campaign-join>
+                <span>{t.enter}</span>
+            </button>
+        )}
+        <a class="promo-button promo-button--fun" href="#grand-prize" data-campaign-joined hidden={!participant}>{t.seePrizes}</a>
         <div class="promo-landing__pitch">
             <p><strong>{t.intro}</strong></p>
             <p>{t.subtitle}</p>
@@ -98,7 +157,6 @@ const heroLayers = [
         </div>
         <div class="promo-landing__clock-footer">
             <p>{t.wait}</p>
-            <a class="promo-button promo-button--glass" href="#snow-settings" data-promo-snow>{t.boredom}</a>
         </div>
     </article>
 </section>

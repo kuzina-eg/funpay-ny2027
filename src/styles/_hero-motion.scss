@@ -1,0 +1,377 @@
+@use 'sass:list';
+@use 'sass:math';
+
+// Bounding boxes from the Figma banner. Each row gives the sprite's bounds
+// in the artwork and the origin of its crop in the sprite sheet.
+$desktop-letter-atlas: (1200, 617);
+$desktop-letters: (
+    (342, 178, 114, 168, 2, 2),
+    (467, 179, 149, 168, 120, 2),
+    (628, 173, 160, 170, 273, 2),
+    (791, 186, 128, 164, 437, 2),
+    (925, 181, 145, 169, 569, 2),
+    (1073, 198, 158, 171, 718, 2),
+    (1247, 176, 129, 166, 880, 2),
+    (317, 458, 192, 232, 2, 177),
+    (479, 441, 193, 227, 198, 177),
+    (654, 420, 188, 223, 395, 177),
+    (848, 397, 128, 170, 587, 177),
+    (978, 390, 133, 168, 719, 177),
+    (1117, 405, 126, 168, 856, 177),
+    (1250, 391, 131, 169, 986, 177),
+    (763, 592, 113, 168, 2, 413),
+    (887, 611, 147, 166, 119, 413),
+    (1047, 584, 172, 202, 270, 413),
+    (1218, 607, 156, 166, 446, 413),
+);
+$desktop-coin-atlas: (300, 141);
+$desktop-coins: (
+    (276, 660, 85, 84, 2, 2),
+    (222, 562, 74, 57, 91, 2),
+    (267, 316, 55, 61, 169, 2),
+    (696, 658, 44, 59, 228, 2),
+    (199, 731, 29, 49, 2, 90),
+    (623, 583, 64, 40, 35, 90),
+);
+$desktop-banner: (1680, 1000);
+$desktop-glow: (236, 356, 660, 496);
+
+$mobile-letter-atlas: (560, 330);
+$mobile-letters: (
+    (91, 93, 60, 89, 2, 2),
+    (156, 94, 79, 88, 66, 2),
+    (241, 90, 84, 90, 149, 2),
+    (326, 97, 68, 87, 237, 2),
+    (397, 95, 76, 88, 309, 2),
+    (474, 104, 83, 90, 389, 2),
+    (565, 92, 68, 88, 476, 2),
+    (78, 240, 100, 122, 2, 96),
+    (163, 231, 101, 119, 106, 96),
+    (255, 220, 98, 117, 211, 96),
+    (356, 208, 67, 89, 313, 96),
+    (424, 204, 70, 89, 384, 96),
+    (497, 212, 66, 88, 458, 96),
+    (567, 205, 68, 89, 2, 222),
+    (311, 310, 60, 89, 74, 222),
+    (377, 320, 77, 88, 138, 222),
+    (460, 306, 91, 106, 219, 222),
+    (550, 318, 82, 87, 314, 222),
+);
+$mobile-coin-atlas: (160, 79);
+$mobile-coins: (
+    (56, 345, 45, 45, 2, 2),
+    (28, 294, 39, 30, 51, 2),
+    (52, 165, 28, 33, 94, 2),
+    (277, 344, 23, 32, 126, 2),
+    (16, 383, 16, 26, 2, 51),
+    (238, 306, 34, 21, 22, 51),
+);
+$mobile-banner: (704, 524);
+$mobile-glow: (32, 188, 348, 260);
+
+@mixin sprite-layout($banner, $atlas, $sprites, $kind, $source: null) {
+    $banner-width: list.nth($banner, 1);
+    $banner-height: list.nth($banner, 2);
+    $atlas-width: list.nth($atlas, 1);
+    $atlas-height: list.nth($atlas, 2);
+
+    @for $i from 1 through list.length($sprites) {
+        $box: list.nth($sprites, $i);
+        $left: list.nth($box, 1);
+        $top: list.nth($box, 2);
+        $width: list.nth($box, 3);
+        $height: list.nth($box, 4);
+        $atlas-x: list.nth($box, 5);
+        $atlas-y: list.nth($box, 6);
+        .promo-landing__#{$kind}[data-loot-#{$kind}="#{$i - 1}"] {
+            left: math.percentage(math.div($left, $banner-width));
+            top: math.percentage(math.div($top, $banner-height));
+            width: math.percentage(math.div($width, $banner-width));
+            height: math.percentage(math.div($height, $banner-height));
+            @if $source {
+                $dx: (list.nth($source, 1) * $banner-width - ($left + math.div($width, 2))) * .85;
+                $dy: (list.nth($source, 2) * $banner-height - ($top + math.div($height, 2))) * .85;
+                --loot-letter-start: #{math.percentage(math.div($dx, $width))} #{math.percentage(math.div($dy, $height))};
+            }
+            --loot-atlas-size: #{math.percentage(math.div($atlas-width, $width))} #{math.percentage(math.div($atlas-height, $height))};
+            --loot-atlas-position: #{math.percentage(math.div($atlas-x, $atlas-width - $width))} #{math.percentage(math.div($atlas-y, $atlas-height - $height))};
+        }
+    }
+
+}
+
+@mixin glow-layout($banner, $glow) {
+    $banner-width: list.nth($banner, 1);
+    $banner-height: list.nth($banner, 2);
+
+    .promo-landing__illustration .promo-landing__chest-glow {
+        inset: auto;
+        left: math.percentage(math.div(list.nth($glow, 1), $banner-width));
+        top: math.percentage(math.div(list.nth($glow, 2), $banner-height));
+        width: math.percentage(math.div(list.nth($glow, 3), $banner-width));
+        height: math.percentage(math.div(list.nth($glow, 4), $banner-height));
+    }
+}
+
+.funpay-ny2027 {
+    .promo-landing__art {
+        --loot-atlas: url('/img/ny2027/hero-letters.webp');
+        --loot-coin-atlas: url('/img/ny2027/hero-coins.webp');
+        --loot-reference-width: 1920;
+        --loot-float-distance: clamp(2px, .34cqw, 5px);
+    }
+
+    .promo-landing__lettering,
+    .promo-landing__chest-motion,
+    .promo-landing__word-motion {
+        position: absolute;
+        inset: 0;
+    }
+
+    .promo-landing__lettering { mix-blend-mode: hard-light; }
+    .promo-landing__chest-motion { transform-origin: var(--loot-lid-hinge); }
+    .promo-landing__letter,
+    .promo-landing__coin { position: absolute; }
+
+    .promo-landing__coin {
+        background: var(--loot-coin-atlas) var(--loot-atlas-position) / var(--loot-atlas-size) no-repeat;
+    }
+
+    .promo-landing__sparks {
+        --loot-spark-left: 22%;
+        --loot-spark-spread: 28%;
+
+        display: none;
+        container-type: size;
+    }
+
+    .promo-landing__letter-paint {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .promo-landing__letter .promo-landing__letter-paint {
+        background: var(--loot-atlas) var(--loot-atlas-position) / var(--loot-atlas-size) no-repeat;
+    }
+
+    .promo-landing__title-word { white-space: nowrap; }
+    .promo-landing__title-letter { display: inline-block; }
+
+    [data-loot-gold] .promo-landing__letter-paint { transition: filter 250ms ease; }
+    [data-loot-gilded] .promo-landing__letter-paint {
+        filter: sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.09)
+            drop-shadow(0 0 7px rgb(255 190 60 / 85%));
+    }
+
+    @include sprite-layout($desktop-banner, $desktop-letter-atlas, $desktop-letters, 'letter', (.317, .596));
+    @include sprite-layout($desktop-banner, $desktop-coin-atlas, $desktop-coins, 'coin');
+    @include glow-layout($desktop-banner, $desktop-glow);
+
+    @media (width < 992px) {
+        .promo-landing__art {
+            --loot-atlas: url('/img/ny2027/hero-letters-mobile.webp');
+            --loot-coin-atlas: url('/img/ny2027/hero-coins-mobile.webp');
+            --loot-reference-width: 1060;
+        }
+
+        @include sprite-layout($mobile-banner, $mobile-letter-atlas, $mobile-letters, 'letter', (.27, .596));
+        @include sprite-layout($mobile-banner, $mobile-coin-atlas, $mobile-coins, 'coin');
+        @include glow-layout($mobile-banner, $mobile-glow);
+
+        .promo-landing__sparks {
+            --loot-spark-left: 15%;
+            --loot-spark-spread: 35%;
+        }
+
+        .promo-landing__spark:nth-child(n + 17) { display: none; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        @for $i from 0 through 23 {
+            [data-loot-letter="#{$i}"] {
+                --loot-letter-delay: #{250ms + $i * 55ms};
+                --loot-letter-angle: #{(1 - 2 * ($i % 2)) * (30 + ($i * 37) % 40) * 1deg};
+            }
+        }
+
+        @media (scripting: enabled) {
+            [data-loot-scene]:not([data-loot-intro]) [data-loot-letter] {
+                animation: lng26-loot-letter-wait 2.2s step-end;
+            }
+        }
+
+        [data-loot-intro='play'] [data-loot-letter] {
+            animation: lng26-loot-letter-in 1050ms cubic-bezier(.2, .8, .25, 1)
+                var(--loot-letter-delay, 250ms) backwards;
+        }
+
+        .promo-landing__chest-motion {
+            animation: lng26-loot-float 5.2s ease-in-out -1s infinite paused;
+        }
+
+        :is(.promo-landing__word-motion, .promo-landing__art-title) {
+            --loot-float-distance: 3px;
+            animation: lng26-loot-float 7.5s ease-in-out -3s infinite paused;
+        }
+
+        .promo-landing__chest-glow {
+            animation: lng26-loot-glow 4s ease-in-out infinite paused;
+        }
+
+        .promo-landing__sparks { display: block; }
+
+        .promo-landing__spark {
+            position: absolute;
+            left: calc(var(--loot-spark-left) + var(--loot-spark-spread) * var(--loot-spark-position));
+            top: var(--loot-spark-top);
+            width: clamp(3px, var(--loot-spark-size), 12px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            opacity: 0;
+            background: radial-gradient(closest-side, #fff8d8, #ffc23a 45%, rgb(255 120 20 / 0%));
+            animation: lng26-loot-spark var(--loot-spark-duration) ease-out var(--loot-spark-delay) infinite paused;
+
+            &:nth-child(3n + 1) {
+                width: clamp(1px, calc(var(--loot-spark-size) * .28), 4px);
+                aspect-ratio: 1 / 4;
+                border-radius: 40%;
+                background: linear-gradient(#fff, #ffb030 50%, rgb(255 120 20 / 0%));
+                rotate: var(--loot-spark-angle);
+            }
+        }
+
+        // The sparks start across the sloping gold pile and travel in different directions.
+        // The rows give the start, travel, size, timing, and streak angle from left to right.
+        $sparks: (
+            (330, 606, -80, -90, .55, .90s, 0s, -42deg),
+            (367, 593, -57, 41, .88, 1.48s, -.37s, -126deg),
+            (404, 580, -22, -124, 1.22, 1.23s, -.74s, -10deg),
+            (441, 567, 7, -141, .77, .98s, -1.11s, 3deg),
+            (478, 604, 36, -158, 1.11, 1.57s, -1.48s, 13deg),
+            (515, 591, -65, 85, .66, 1.32s, -1.85s, -143deg),
+            (552, 578, -66, -192, .99, 1.07s, -.02s, -19deg),
+            (589, 565, -37, -209, .55, 1.65s, -.39s, -10deg),
+            (626, 602, -8, -96, .88, 1.40s, -.76s, -5deg),
+            (663, 589, -73, 69, 1.22, 1.15s, -1.13s, -133deg),
+            (700, 576, 50, -130, .77, .90s, -1.50s, 21deg),
+            (737, 563, 79, -147, 1.11, 1.48s, -1.87s, 28deg),
+            (354, 600, -52, -164, .66, 1.23s, -.04s, -18deg),
+            (391, 587, -81, 53, .99, .98s, -.41s, -123deg),
+            (428, 574, 6, -198, .55, 1.57s, -.78s, 2deg),
+            (465, 561, 35, -215, .88, 1.32s, -1.15s, 9deg),
+            (502, 598, 64, -102, 1.22, 1.07s, -1.52s, 32deg),
+            (539, 585, -89, 37, .77, 1.65s, -1.89s, -113deg),
+            (576, 572, -38, -136, 1.11, 1.40s, -.06s, -16deg),
+            (613, 559, -9, -153, .66, 1.15s, -.43s, -3deg),
+            (650, 596, 20, -170, .99, .90s, -.80s, 7deg),
+            (687, 583, -97, 81, .55, 1.48s, -1.17s, -130deg),
+            (724, 570, 78, -204, .88, 1.23s, -1.54s, 21deg),
+            (341, 557, -53, -91, 1.22, .98s, -1.91s, -30deg),
+            (378, 594, -24, -108, .77, 1.57s, -.08s, -13deg),
+            (415, 581, -105, 65, 1.11, 1.32s, -.45s, -122deg),
+            (452, 568, 34, -142, .66, 1.07s, -.82s, 13deg),
+            (489, 605, 63, -159, .99, 1.65s, -1.19s, 22deg),
+        );
+
+        @for $i from 1 through list.length($sparks) {
+            $spark: list.nth($sparks, $i);
+            $position: math.div(list.nth($spark, 1) - 330, 420);
+            $height: .64 + math.div(list.nth($spark, 2) - 581, 1000) - .05 * $position;
+            .promo-landing__spark:nth-child(#{$i}) {
+                --loot-spark-position: #{$position};
+                --loot-spark-top: #{math.percentage($height)};
+                --loot-spark-flight: #{math.div(list.nth($spark, 3), 16.8)}cqw #{math.div(list.nth($spark, 4), 10)}cqh;
+                --loot-spark-size: #{math.div(list.nth($spark, 5) * 18, 19.2)}cqw;
+                --loot-spark-duration: #{list.nth($spark, 6)};
+                --loot-spark-delay: #{list.nth($spark, 7)};
+                --loot-spark-angle: #{list.nth($spark, 8)};
+            }
+        }
+
+        $coins: (
+            (5s, -1s, -.2s, 8),
+            (6s, -2s, -1.9s, 12),
+            (4.6s, -.6s, -3.1s, 10),
+            (5.6s, -3s, -4.4s, 7),
+            (4.2s, -1.6s, -2.6s, 9),
+            (6.4s, -.3s, -5s, 11),
+        );
+
+        @for $i from 1 through list.length($coins) {
+            $coin: list.nth($coins, $i);
+            [data-loot-coin="#{$i - 1}"] {
+                --loot-float-distance: calc(#{list.nth($coin, 4)} * 100cqw / var(--loot-reference-width));
+                animation: lng26-loot-float list.nth($coin, 1) ease-in-out list.nth($coin, 2) infinite paused,
+                    lng26-loot-coin-glint 5.5s linear list.nth($coin, 3) infinite paused;
+            }
+        }
+
+        [data-loot-active] :is(.promo-landing__chest-motion, .promo-landing__word-motion, .promo-landing__art-title, .promo-landing__chest-glow, .promo-landing__coin) {
+            animation-play-state: running;
+        }
+
+        [data-loot-active] .promo-landing__spark { animation-play-state: running; }
+
+        @media (hover: hover) and (pointer: fine) {
+            [data-loot-active]:has([data-loot-chest]:hover) .promo-landing__chest-motion {
+                animation: lng26-loot-float 5.2s ease-in-out -1s infinite,
+                    lng26-loot-tremble 320ms linear infinite;
+            }
+        }
+    }
+}
+
+@keyframes lng26-loot-letter-wait {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes lng26-loot-letter-in {
+    from {
+        opacity: 0;
+        translate: var(--loot-letter-start, 0 90%);
+        scale: .2;
+        rotate: var(--loot-letter-angle, 30deg);
+        filter: brightness(2.2) blur(6px);
+    }
+    35% { opacity: 1; }
+    62% {
+        scale: 1.08;
+        animation-timing-function: ease-in-out;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+        rotate: 0deg;
+        filter: brightness(1) blur(0);
+    }
+}
+
+@keyframes lng26-loot-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 calc(-1 * var(--loot-float-distance)); }
+}
+
+@keyframes lng26-loot-tremble {
+    0%, 100% { rotate: 0deg; }
+    25% { rotate: .9deg; }
+    75% { rotate: -.9deg; }
+}
+
+@keyframes lng26-loot-glow {
+    0%, 100% { opacity: .85; }
+    50% { opacity: 1; }
+}
+
+@keyframes lng26-loot-coin-glint {
+    0%, 86%, 100% { filter: brightness(1); }
+    91% { filter: brightness(1.55) saturate(1.2); }
+}
+
+@keyframes lng26-loot-spark {
+    from { opacity: 0; translate: 0 0; scale: 1; }
+    10% { opacity: 1; }
+    to { opacity: 0; translate: var(--loot-spark-flight); scale: .3; }
+}

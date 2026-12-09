@@ -35,6 +35,7 @@ const ticketLine = (start: number, count: number) => Array.from({ length: count 
     return `№\u00a0${number.slice(0, 4)}\u00a0${number.slice(4)}`;
 }).join(', ');
 const participantCount = 48312;
+const totalTicketCount = 1_284_717;
 const formatNumber = new Intl.NumberFormat(locale);
 const number = (index: number) => String(index + 1).padStart(2, '0');
 ---
@@ -81,13 +82,17 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
                 </div>
                 <div class="campaign-tabs__stat" data-campaign-enter>
                     <p class="campaign-tabs__stat-label"><span class="campaign-tabs__stat-label-wide">{copy.stats.allParticipants}</span><span class="campaign-tabs__stat-label-narrow">{copy.stats.participants}</span></p>
-                    <p class="campaign-tabs__stat-value" data-campaign-participants={participantCount}>{formatNumber.format(participantCount)}</p>
+                    <p class="campaign-tabs__stat-value" data-campaign-stat-count={participantCount}>{formatNumber.format(participantCount)}</p>
                 </div>
                 <div class="campaign-tabs__stat campaign-tabs__stat--wide" data-campaign-enter>
-                    <p class="campaign-tabs__stat-label">{copy.stats.perPerson}</p>
-                    <p class="campaign-tabs__stat-value">{copy.stats.maximum}</p>
+                    <p class="campaign-tabs__stat-label">{copy.stats.totalTickets}</p>
+                    <p class="campaign-tabs__stat-value" data-campaign-stat-count={totalTicketCount}>{formatNumber.format(totalTicketCount)}</p>
                 </div>
-                {!participant && <a class="campaign-tabs__action campaign-tabs__action--join" data-campaign-select="rules" href="#rules" data-campaign-enter>{copy.stats.join}</a>}
+                {!participant && (
+                    <button class="campaign-tabs__action campaign-tabs__action--join" type="button" data-campaign-join data-campaign-enter>
+                        <span>{copy.stats.join}</span>
+                    </button>
+                )}
             </div>
         </div>
 

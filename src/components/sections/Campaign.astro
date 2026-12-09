@@ -17,19 +17,23 @@ const { locale, participant = false } = Astro.props;
 const t = translations[locale];
 ---
 
-<div class="promo-campaign" id="promo-top" data-promo-campaign>
-    <div class="promo-snow" data-snow-layer data-snow-assets={promoAsset('')} aria-hidden="true" hidden>
-        <canvas class="promo-snow__front"></canvas>
+<div class="promo-campaign-background">
+    <div class="promo-campaign" id="promo-top">
+        <div class="promo-snow" data-snow-layer data-snow-assets={promoAsset('')} aria-hidden="true" hidden>
+            <canvas class="promo-snow__back"></canvas>
+            <canvas class="promo-snow__front"></canvas>
+        </div>
+        <div class="promo-loot-burst" data-loot-burst={promoAsset('')} aria-hidden="true"></div>
+        <div class="promo-toolbar" id="snow-settings">
+            <div class="promo-toolbar__date">{t.date}</div>
+        </div>
+        <div class="promo-snow-dock" data-snow-dock>
+            <SnowMenu locale={locale} />
+        </div>
+        <Promo locale={locale} participant={participant} />
+        <GrandPrize locale={locale} />
+        <Prizes locale={locale} />
+        <CampaignTabs locale={locale} participant={participant} />
+        <PromoDialog locale={locale} />
     </div>
-    <div class="promo-toolbar" id="snow-settings">
-        <div class="promo-toolbar__date">{t.date}</div>
-    </div>
-    <div class="promo-snow-dock" data-snow-dock>
-        <SnowMenu locale={locale} />
-    </div>
-    <Promo locale={locale} participant={participant} />
-    <GrandPrize locale={locale} />
-    <Prizes locale={locale} />
-    <CampaignTabs locale={locale} participant={participant} />
-    <PromoDialog locale={locale} />
 </div>

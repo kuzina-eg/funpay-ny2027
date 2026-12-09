@@ -20,13 +20,17 @@ function lockPageScroll() {
     };
 }
 
-export default function initPromoDialog(root) {
+export default function initPromoDialog(root, openCampaignTab) {
     const dialog = root.querySelector('[data-promo-dialog]');
     if (!dialog) return;
 
     const track = dialog.querySelector('[data-dialog-track]');
     const closeButton = dialog.querySelector('[data-dialog-close]');
     const status = dialog.querySelector('[data-dialog-status]');
+    const media = dialog.querySelector('[data-dialog-media]');
+    const mediaTitle = media.querySelector('[data-dialog-media-title]');
+    const mediaContent = media.querySelector('[data-dialog-media-content]');
+    const videoLink = media.querySelector('[data-dialog-video-link]');
     const arrows = [...dialog.querySelectorAll('[data-dialog-step]')];
     const templates = [...root.querySelectorAll('[data-dialog-template="prize"]')];
     const mobile = window.matchMedia('(max-width: 680px)');
@@ -38,6 +42,7 @@ export default function initPromoDialog(root) {
     let ignoreClick = false;
     let pressedBackdrop = false;
     let unlockPageScroll;
+    let nextTab;
 
     function updateScrollArea(copy) {
         const scrollable = copy.scrollHeight > copy.clientHeight + 1;
@@ -84,25 +89,63 @@ export default function initPromoDialog(root) {
         showCard(currentIndex + direction);
     }
 
+    function showMedia(trigger, kind) {
+        const title = trigger.dataset.mediaTitle;
+        const isVideo = kind === 'video';
+        const element = document.createElement(isVideo ? 'iframe' : 'img');
+
+        mediaTitle.textContent = title;
+        videoLink.hidden = !isVideo;
+        if (isVideo) {
+            const url = new URL(`https://www.youtube.com/embed/${trigger.dataset.videoId}`);
+            url.searchParams.set('autoplay', '1');
+            url.searchParams.set('playsinline', '1');
+            if (trigger.dataset.videoStart) url.searchParams.set('start', trigger.dataset.videoStart);
+
+            element.title = title;
+            element.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+            element.allowFullscreen = true;
+            element.referrerPolicy = 'strict-origin-when-cross-origin';
+            element.src = url.href;
+            videoLink.href = trigger.href;
+        } else {
+            element.alt = title;
+            element.src = trigger.href;
+        }
+        mediaContent.replaceChildren(element);
+    }
+
     function open(trigger) {
         if (dialog.open || opener) return;
 
-        const index = templates.findIndex((template) => template.dataset.dialogIndex === trigger.dataset.openPrize);
-        if (index < 0) return;
+        const kind = trigger.dataset.openMedia ?? 'prize';
+        const isPrize = kind === 'prize';
+        const index = isPrize ? templates.findIndex((template) => template.dataset.dialogIndex === trigger.dataset.openPrize) : -1;
+        if (isPrize && index < 0) return;
 
         opener = trigger;
         pressedBackdrop = false;
         ignoreClick = false;
         status.textContent = '';
-        cards = templates.map((template) => {
-            const card = document.createElement('div');
-            card.className = 'promo-dialog__card';
-            card.dataset.dialogIndex = template.dataset.dialogIndex;
-            card.append(template.content.cloneNode(true));
-            return card;
-        });
-        track.replaceChildren(...cards);
-        showCard(index);
+        dialog.dataset.kind = kind;
+        dialog.setAttribute('aria-labelledby', isPrize ? 'promo-dialog-title' : mediaTitle.id);
+        track.hidden = !isPrize;
+        media.hidden = isPrize;
+        for (const arrow of arrows) arrow.hidden = !isPrize;
+
+        if (isPrize) {
+            cards = templates.map((template) => {
+                const card = document.createElement('div');
+                card.className = 'promo-dialog__card';
+                card.dataset.dialogIndex = template.dataset.dialogIndex;
+                card.append(template.content.cloneNode(true));
+                return card;
+            });
+            track.replaceChildren(...cards);
+            showCard(index);
+        } else {
+            showMedia(trigger, kind);
+        }
 
         dialog.showModal();
         unlockPageScroll = lockPageScroll();
@@ -111,9 +154,10 @@ export default function initPromoDialog(root) {
         dialog.classList.add('is-visible');
     }
 
-    function close() {
+    function close(tab) {
         if (!dialog.open || dialog.classList.contains('is-closing')) return;
 
+        nextTab = tab;
         dialog.classList.add('is-closing');
         dialog.classList.remove('is-visible');
         const fade = dialog.getAnimations().find((animation) => animation.transitionProperty === 'opacity');
@@ -126,8 +170,10 @@ export default function initPromoDialog(root) {
     }
 
     root.addEventListener('click', (event) => {
-        const trigger = event.target.closest('[data-open-prize]');
-        if (trigger && root.contains(trigger)) open(trigger);
+        const trigger = event.target.closest('[data-open-prize], [data-open-media]');
+        if (!trigger || event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        open(trigger);
     });
 
     dialog.addEventListener('click', (event) => {
@@ -141,6 +187,13 @@ export default function initPromoDialog(root) {
         const target = event.target;
         if ((target === dialog && pressedBackdrop) || target.closest('[data-dialog-close]')) {
             close();
+            return;
+        }
+
+        const tab = target.closest('[data-dialog-tab]');
+        if (tab) {
+            event.preventDefault();
+            close(tab.dataset.dialogTab);
             return;
         }
 
@@ -165,16 +218,19 @@ export default function initPromoDialog(root) {
         dialog.classList.remove('is-closing', 'is-visible');
         resizeObserver.disconnect();
         track.replaceChildren();
+        mediaContent.replaceChildren();
         cards = [];
         gesture = undefined;
         unlockPageScroll?.();
         unlockPageScroll = undefined;
-        opener?.focus({ preventScroll: true });
+        if (nextTab) openCampaignTab(nextTab);
+        else opener?.focus({ preventScroll: true });
+        nextTab = undefined;
         opener = undefined;
     });
 
     dialog.addEventListener('keydown', (event) => {
-        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        if (dialog.dataset.kind === 'prize' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
             event.preventDefault();
             step(event.key === 'ArrowLeft' ? -1 : 1);
         }
@@ -187,7 +243,7 @@ export default function initPromoDialog(root) {
     dialog.addEventListener('pointerdown', (event) => {
         pressedBackdrop = event.target === dialog;
         ignoreClick = false;
-        if (event.pointerType !== 'touch' || !event.isPrimary) return;
+        if (dialog.dataset.kind !== 'prize' || event.pointerType !== 'touch' || !event.isPrimary) return;
 
         const control = event.target.closest('button, a, input');
         if (control && control !== closeButton) return;

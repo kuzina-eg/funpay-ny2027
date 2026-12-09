@@ -16,11 +16,9 @@ interface CampaignCopy {
     countdown: string;
     time: [string, string, string, string];
     wait: string;
-    boredom: string;
     contest: string;
     gifted: string;
     prizeEvents: [roblox: string, winter: string, first: string];
-    consoleInside: string;
     pcLight: string;
     pcSpecs: [string, string, string, string];
     morePc: string;
@@ -28,6 +26,8 @@ interface CampaignCopy {
     point: string;
     video: string;
     videoTitle: string;
+    enlargePhoto: string;
+    openYouTube: string;
     prizeVideoTitle: string;
     close: string;
     previous: string;
@@ -53,19 +53,19 @@ export const translations: Record<Locale, CampaignCopy> = {
         myTickets: 'моих билетов',
         countdown: 'До конца акции осталось',
         time: ['дней', 'часов', 'минут', 'секунд'],
-        wait: 'Боритесь со скукой, пока ждёте',
-        boredom: 'Побороть скуку',
+        wait: 'Угадывайте снежинки-отсылки,\nпока ждёте',
         contest: 'Можно выиграть',
         gifted: 'Подарили',
         prizeEvents: ['Робуксфест', 'Зимняя Лутерея', 'Первая Лутерея'],
-        consoleInside: 'PS5 внутри',
         pcLight: 'Подсветка ПК',
-        pcSpecs: ['GeForce RTX 5090\n/ 32 ГБ', 'AMD Ryzen 9 9950X3D2', '96 ГБ DDR5', 'Sony\nPlayStation 5'],
+        pcSpecs: ['RTX 5090\nGAMEROCK', 'AMD RYZEN 9\n9950X3D2', '96 GB DDR5', 'ВСТРОЕННАЯ PS5'],
         morePc: 'Больше о ПК',
         tip: 'Нажмите на точки чтобы узнать подробнее',
         point: 'Особенность ПК',
         video: 'Видео',
         videoTitle: 'Как собирали ПК',
+        enlargePhoto: 'Увеличить фото',
+        openYouTube: 'Открыть на YouTube',
         prizeVideoTitle: 'Как вручили',
         close: 'Закрыть',
         previous: 'Назад',
@@ -88,8 +88,8 @@ export const translations: Record<Locale, CampaignCopy> = {
             'Steam Deck OLED',
             'Игровой монитор',
             'Nintendo Switch 2',
-            'Промокод\nна 20 000 ₽',
-            'Промокод\nна 15 000 ₽',
+            '20 000 ₽\nна покупку игр',
+            '15 000 ₽\nна покупку игр',
         ],
         prizeCount: ['приз', 'приза', 'призов'],
     },
@@ -106,19 +106,19 @@ export const translations: Record<Locale, CampaignCopy> = {
         myTickets: 'my tickets',
         countdown: 'The promotion ends in',
         time: ['days', 'hours', 'minutes', 'seconds'],
-        wait: 'Beat boredom while you wait',
-        boredom: 'Beat boredom',
+        wait: 'Spot the references in the snowflakes\nwhile you wait',
         contest: 'Available to win',
         gifted: 'Already awarded',
         prizeEvents: ['Robux Fest', 'Winter Loot Raffle', 'First Loot Raffle'],
-        consoleInside: 'PS5 inside',
         pcLight: 'PC lighting',
-        pcSpecs: ['GeForce RTX 5090\n/ 32 GB', 'AMD Ryzen 9 9950X3D2', '96 GB DDR5', 'Sony\nPlayStation 5'],
+        pcSpecs: ['RTX 5090\nGAMEROCK', 'AMD RYZEN 9\n9950X3D2', '96 GB DDR5', 'BUILT-IN PS5'],
         morePc: 'More about the PC',
         tip: 'Select a point to find out more',
         point: 'PC detail',
         video: 'Video',
         videoTitle: 'How we built the PC',
+        enlargePhoto: 'Enlarge photo',
+        openYouTube: 'Open on YouTube',
         prizeVideoTitle: 'How we presented the prize',
         close: 'Close',
         previous: 'Previous',
@@ -141,8 +141,8 @@ export const translations: Record<Locale, CampaignCopy> = {
             'Steam Deck OLED',
             'Gaming monitor',
             'Nintendo Switch 2',
-            '€200 promo code',
-            '€150 promo code',
+            '€200 to spend on games',
+            '€150 to spend on games',
         ],
         prizeCount: ['prize', 'prizes', 'prizes'],
     },
@@ -159,19 +159,19 @@ export const translations: Record<Locale, CampaignCopy> = {
         myTickets: 'моїх квитків',
         countdown: 'До кінця акції залишилося',
         time: ['днів', 'годин', 'хвилин', 'секунд'],
-        wait: 'Боріться з нудьгою, поки чекаєте',
-        boredom: 'Подолати нудьгу',
+        wait: 'Вгадуйте відсилки у сніжинках,\nпоки чекаєте',
         contest: 'Можна виграти',
         gifted: 'Подарували',
         prizeEvents: ['Робуксфест', 'Зимова Лутерея', 'Перша Лутерея'],
-        consoleInside: 'PS5 усередині',
         pcLight: 'Підсвічування ПК',
-        pcSpecs: ['GeForce RTX 5090\n/ 32 ГБ', 'AMD Ryzen 9 9950X3D2', '96 ГБ DDR5', 'Sony\nPlayStation 5'],
+        pcSpecs: ['RTX 5090\nGAMEROCK', 'AMD RYZEN 9\n9950X3D2', '96 GB DDR5', 'ВБУДОВАНА PS5'],
         morePc: 'Більше про ПК',
         tip: 'Натисніть на точки, щоб дізнатися більше',
         point: 'Особливість ПК',
         video: 'Відео',
         videoTitle: 'Як збирали ПК',
+        enlargePhoto: 'Збільшити фото',
+        openYouTube: 'Відкрити на YouTube',
         prizeVideoTitle: 'Як вручали приз',
         close: 'Закрити',
         previous: 'Назад',
@@ -194,8 +194,8 @@ export const translations: Record<Locale, CampaignCopy> = {
             'Steam Deck OLED',
             'Ігровий монітор',
             'Nintendo Switch 2',
-            'Промокод\nна 200 €',
-            'Промокод\nна 150 €',
+            '200 €\nна купівлю ігор',
+            '150 €\nна купівлю ігор',
         ],
         prizeCount: ['приз', 'призи', 'призів'],
     },
@@ -259,7 +259,7 @@ export const campaignTabsCopy = {
             { title: 'Жди 16 января', text: 'Победителей объявим в прямом эфире или пришлём уведомление на сайте.', note: 'Подпишись, чтобы не пропустить' },
             { title: 'Выиграй весь лут', text: 'Итоги подведёт сайт-рандомайзер. Один билет выигрывает один раз, но один участник может выиграть несколько раз.' },
         ],
-        stats: { you: 'У тебя', allParticipants: 'Всего участников', participants: 'Участников', perPerson: 'Билетов на человека', maximum: 'до 100', join: 'Участвовать' },
+        stats: { you: 'У тебя', allParticipants: 'Всего участников', participants: 'Участников', totalTickets: 'Всего билетов', join: 'Участвовать' },
         tickets: { one: 'билет', few: 'билета', many: 'билетов', other: 'билетов', emptyTitle: 'Здесь появятся твои билеты', emptyText: 'Покупай или продавай на FunPay — за каждые 100 ₽ в чеке придёт билет. Он появится здесь, когда заказ подтвердят.', list: 'Заказы с билетами' },
         actions: { buy: 'Иду покупать', sell: 'Иду продавать', vk: 'ВК' },
         faq: [
@@ -284,7 +284,7 @@ export const campaignTabsCopy = {
             { title: 'Wait until January 16', text: 'We’ll announce the winners live or send a notification on the site.', note: 'Follow us for updates' },
             { title: 'Win all the loot', text: 'Winners will be picked at random. Each ticket can win once, and each participant can win multiple times.' },
         ],
-        stats: { you: 'You have', allParticipants: 'Total participants', participants: 'Participants', perPerson: 'Tickets per person', maximum: 'up to 100', join: 'Enter the draw' },
+        stats: { you: 'You have', allParticipants: 'Total participants', participants: 'Participants', totalTickets: 'Total tickets', join: 'Enter the draw' },
         tickets: { one: 'ticket', few: 'tickets', many: 'tickets', other: 'tickets', emptyTitle: 'Your tickets will appear here', emptyText: 'Buy or sell on FunPay and earn a ticket for every ₽100 in an order. It will appear here once the order is confirmed.', list: 'Orders with tickets' },
         actions: { buy: 'Shop now', sell: 'Start selling', vk: 'VK' },
         faq: [
@@ -309,7 +309,7 @@ export const campaignTabsCopy = {
             { title: 'Чекай 16 січня', text: 'Переможців оголосимо в прямому ефірі або надішлемо сповіщення на сайті.', note: 'Підпишись, щоб не пропустити' },
             { title: 'Виграй увесь лут', text: 'Підсумки визначить генератор випадкових чисел. Один квиток виграє один раз, а один учасник може виграти кілька разів.' },
         ],
-        stats: { you: 'У тебе', allParticipants: 'Усього учасників', participants: 'Учасників', perPerson: 'Квитків на людину', maximum: 'до 100', join: 'Взяти участь' },
+        stats: { you: 'У тебе', allParticipants: 'Усього учасників', participants: 'Учасників', totalTickets: 'Усього квитків', join: 'Взяти участь' },
         tickets: { one: 'квиток', few: 'квитки', many: 'квитків', other: 'квитків', emptyTitle: 'Тут з’являться твої квитки', emptyText: 'Купуй або продавай на FunPay — за кожні 100 ₽ у чеку отримаєш квиток. Він з’явиться тут, коли замовлення підтвердять.', list: 'Замовлення з квитками' },
         actions: { buy: 'Іду купувати', sell: 'Іду продавати', vk: 'VK' },
         faq: [

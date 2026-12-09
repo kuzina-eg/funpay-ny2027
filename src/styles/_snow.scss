@@ -11,6 +11,7 @@
             height: var(--snow-window-height, 0px);
         }
 
+        &__back { z-index: -1; }
         &__front { z-index: 7; }
     }
 
@@ -53,10 +54,6 @@
         &:active {
             transform: scale(0.92);
         }
-    }
-
-    .promo-snow-toggle--inline {
-        display: none;
     }
 
     .promo-snow-menu[data-snow-open] .promo-snow-toggle {
@@ -174,8 +171,11 @@
             display: block;
             width: 44px;
             height: 44px;
+            overflow: hidden;
             border-radius: 10px;
-            object-fit: cover;
+            background: #0a1248;
+
+            &--off { opacity: .45; }
         }
 
         &__text {
@@ -238,38 +238,10 @@
         }
 
         .promo-snow-toggle {
+            margin-inline: auto 12px;
             box-shadow: inset 0 0 0 2px #fff, 0 6px 16px rgb(37 95 228 / 8%);
             backdrop-filter: blur(10px);
             pointer-events: auto;
-        }
-
-        .promo-snow-toggle--inline {
-            position: absolute;
-            inset-block-start: 12px;
-            inset-inline-start: min(calc(var(--promo-content-inset) + var(--snow-date-offset, 218px)), calc(100% - 54px));
-            display: grid;
-        }
-
-        .promo-snow-dock:has(.promo-snow-menu:is([data-snow-pinned], [data-snow-open])) .promo-snow-toggle--inline {
-            visibility: hidden;
-        }
-
-        .promo-snow-toggle--dock {
-            margin-inline: auto 12px;
-            visibility: hidden;
-            opacity: 0;
-            translate: 0 -12px;
-            pointer-events: none;
-            transition: opacity 180ms ease-out, translate 220ms var(--ease-tab, ease-out),
-                transform 100ms ease-out, visibility 0s 220ms;
-        }
-
-        .promo-snow-menu:is([data-snow-pinned], [data-snow-open]) .promo-snow-toggle--dock {
-            visibility: visible;
-            opacity: 1;
-            translate: none;
-            pointer-events: auto;
-            transition-delay: 0s;
         }
 
         .promo-snow-backdrop {

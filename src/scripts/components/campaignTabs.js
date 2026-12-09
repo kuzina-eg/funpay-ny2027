@@ -1,4 +1,6 @@
-export default function initCampaignTabs(root) {
+import { compactLayoutMedia } from '@data/site';
+
+export default function initCampaignTabs(root, campaign) {
     const strip = root.querySelector('[data-campaign-tab-strip]');
     const header = strip.parentElement;
     const pill = root.querySelector('[data-campaign-pill]');
@@ -8,11 +10,19 @@ export default function initCampaignTabs(root) {
     const balance = root.querySelector('[data-campaign-balance]');
     const ticketNumber = root.querySelector('[data-campaign-ticket-number]');
     const ticketWords = root.querySelectorAll('[data-campaign-ticket-word]');
-    const participants = root.querySelector('[data-campaign-participants]');
+    const stats = root.querySelectorAll('[data-campaign-stat-count]');
+    const joinButtons = campaign.querySelectorAll('[data-campaign-join]');
+    const joinedAction = campaign.querySelector('[data-campaign-joined]');
+    const heroCount = campaign.querySelector('[data-promo-ticket-count]');
+    const overviewCount = root.querySelector('[data-campaign-overview-tickets]');
+    const ticketList = root.querySelector('[data-campaign-ticket-list]');
+    const emptyTickets = root.querySelector('[data-campaign-empty]');
     const ticketTotal = Number(panels.get('tickets').dataset.sampleTickets);
-    const participant = root.hasAttribute('data-campaign-participant');
+    let participant = root.hasAttribute('data-campaign-participant');
+    let joining = false;
     const previewTickets = !participant && Number(new URLSearchParams(location.search).get('tickets')) === ticketTotal && ticketTotal > 0;
-    const formatter = new Intl.NumberFormat(document.documentElement.lang || 'ru');
+    const formatter = new Intl.NumberFormat(campaign.lang || document.documentElement.lang || 'ru');
+    const compact = matchMedia(compactLayoutMedia);
     const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     const easing = 'cubic-bezier(.23, 1, .32, 1)';
     let selected = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true');
@@ -20,25 +30,39 @@ export default function initCampaignTabs(root) {
     let exitAnimation;
     let layoutAnimations = [];
 
-    if (previewTickets) {
-        root.querySelector('[data-campaign-empty]').hidden = true;
-        root.querySelector('[data-campaign-ticket-list]').hidden = false;
-        const overviewCount = root.querySelector('[data-campaign-overview-tickets]');
-        if (overviewCount) overviewCount.textContent = formatter.format(ticketTotal);
+    function showTickets() {
+        emptyTickets.hidden = true;
+        ticketList.hidden = false;
+        const total = formatter.format(ticketTotal);
+        for (const counter of [ticketNumber, overviewCount, heroCount]) {
+            if (counter) counter.textContent = total;
+        }
         for (const word of ticketWords) {
-            if (!balance?.contains(word)) word.textContent = ` ${word.dataset.sample}`;
+            word.textContent = ` ${word.dataset.sample}`;
         }
     }
+
+    function showParticipantControls() {
+        root.setAttribute('data-campaign-participant', '');
+        for (const button of joinButtons) button.hidden = true;
+        if (joinedAction) joinedAction.hidden = false;
+    }
+
+    if (participant || previewTickets) showTickets();
+    if (participant) showParticipantControls();
 
     function updatePill(scroll, animate = false) {
         const left = selected.offsetLeft;
         const width = selected.offsetWidth;
         pill.style.left = `${left}px`;
         pill.style.width = `${width}px`;
-        if (scroll) {
-            const edgeOffset = strip.scrollWidth > strip.clientWidth ? 9 : 0;
+        if (scroll && strip.scrollWidth > strip.clientWidth) {
+            const edge = 12;
+            const target = compact.matches
+                ? Math.min(left - edge, Math.max(strip.scrollLeft, left + width + edge - strip.clientWidth))
+                : left - (strip.clientWidth - width) / 2 + 9;
             strip.scrollTo({
-                left: left - (strip.clientWidth - width) / 2 + edgeOffset,
+                left: target,
                 behavior: animate && !reducedMotion() ? 'smooth' : 'instant',
             });
         }
@@ -145,6 +169,32 @@ export default function initCampaignTabs(root) {
         updateHash(name);
     }
 
+    for (const button of joinButtons) {
+        button.addEventListener('click', () => {
+            if (participant || joining) return;
+            joining = true;
+            button.setAttribute('aria-busy', 'true');
+            for (const action of joinButtons) action.setAttribute('aria-disabled', 'true');
+
+            setTimeout(() => {
+                const keepFocus = document.activeElement === button;
+                participant = true;
+                joining = false;
+                showTickets();
+                switchTab('tickets');
+                showParticipantControls();
+                button.removeAttribute('aria-busy');
+                for (const action of joinButtons) action.removeAttribute('aria-disabled');
+
+                if (!reducedMotion()) {
+                    joinedAction?.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 240, easing });
+                    if (heroCount) countTo(heroCount, ticketTotal, 400);
+                }
+                if (keepFocus) (root.contains(button) ? selected : joinedAction)?.focus({ preventScroll: true });
+            }, 800);
+        });
+    }
+
     strip.addEventListener('click', (event) => {
         const tab = event.target.closest('[data-campaign-tab]');
         if (tab) selectTab(tab.dataset.campaignTab);
@@ -227,12 +277,12 @@ export default function initCampaignTabs(root) {
         observer.observe(ticketNumber);
     }
 
-    if (participants) {
-        const observer = new IntersectionObserver(([entry]) => {
-            if (!entry.isIntersecting) return;
-            observer.disconnect();
-            countTo(participants, Number(participants.dataset.campaignParticipants), 800);
-        });
-        observer.observe(participants);
-    }
+    const statObserver = new IntersectionObserver((entries) => {
+        for (const { isIntersecting, target } of entries) {
+            if (!isIntersecting) continue;
+            statObserver.unobserve(target);
+            countTo(target, Number(target.dataset.campaignStatCount), 800);
+        }
+    });
+    for (const stat of stats) statObserver.observe(stat);
 }

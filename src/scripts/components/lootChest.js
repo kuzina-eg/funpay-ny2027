@@ -1,109 +1,161 @@
-// Align the rotation axis with the diagonal lower rim of the lid artwork.
-const rotateLid = (angle) => `perspective(var(--loot-lid-depth)) rotateZ(-8deg) rotateX(${angle}deg) rotateZ(8deg)`;
-const lootPaths = [
-    { sprite: 'coin.webp', spread: -.94, height: .56 },
-    { sprite: 'robux.png', spread: -.72, height: 1.04 },
-    { sprite: 'coin-frosted.png', spread: .97, height: .54 },
-    { sprite: 'primogem.png', spread: .03, height: 1.55 },
-    { sprite: 'coin-tilted.webp', spread: -.5, height: .64 },
-    { sprite: 'fcpoints.png', spread: .47, height: 1.30 },
-    { sprite: 'gem.png', spread: .95, height: 1.26 },
-    { sprite: 'minecoin.png', spread: -.44, height: 1.43 },
-    { sprite: 'coin-frosted.png', spread: .67, height: .88 },
-    { sprite: 'divine.png', spread: .14, height: 1.09 },
-    { sprite: 'coin.webp', spread: .28, height: .55 },
+const spriteNames = [
+    'robux', 'primogem', 'fcpoints', 'minecoin', 'divine', 'coin-frosted', 'gem', 'mcdiamond',
 ];
-const spriteNames = new Set(lootPaths.map(({ sprite }) => sprite));
-const frostedPaths = lootPaths.filter(({ sprite }) => sprite.endsWith('.png'));
-const burstPaths = [
-    ...lootPaths,
-    ...Array.from({ length: 30 - lootPaths.length }, (_, index) => frostedPaths[index % frostedPaths.length]),
-];
-const flightOffsets = [0, .08, .2, .34, .48, .62, .76, .9, 1];
+const burstCount = 30;
+const gravity = 1500;
+const horizontalDrag = .5;
 const randomBetween = (min, max) => min + Math.random() * (max - min);
-const transform = (x, y, angle, scale) => (
-    `translate(${Math.round(x)}px, ${Math.round(y)}px) rotate(${angle}deg) scale(${scale})`
+
+// The painted bottom edge of the lid slopes across the banner.
+const rotateLid = (angle) => `perspective(var(--loot-lid-depth)) rotateZ(-7deg) rotateX(${angle}deg) rotateZ(7deg)`;
+const transform = (x, y, angle, size) => (
+    `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${angle.toFixed(4)}rad) scale(${size / 54})`
 );
 
-function launch(image, distance) {
-    const direction = randomBetween(-Math.PI * .3, Math.PI * .3);
-    const power = distance * randomBetween(.75, 1.25);
-    const drift = power * Math.sin(direction) * 5.2;
-    const rise = power * Math.cos(direction) * 1.45;
-    const peak = randomBetween(.34, .44);
-    const spin = randomBetween(-230, 230);
-    const scale = randomBetween(.78, 1.14);
-    const frames = flightOffsets.map((offset) => {
-        const time = offset / peak;
-        const x = drift * offset * (1.14 - .14 * offset);
-        const y = rise * time * (time - 2);
-        return {
-            offset,
-            transform: transform(x, y, spin * offset, scale),
-            opacity: Math.min(1, offset / .08, (1 - offset) / .22),
-        };
+function launch(image, origin, viewportHeight) {
+    const direction = randomBetween(-55, 55) * Math.PI / 180;
+    const speed = randomBetween(650, 1150) * Math.min(1.2, Math.max(.7, Math.sqrt(viewportHeight / 900)));
+    const horizontalSpeed = Math.sin(direction) * speed;
+    const upwardSpeed = Math.cos(direction) * speed;
+    const size = Math.round(randomBetween(36, 54));
+    const angle = randomBetween(-.5, .5);
+    const spin = randomBetween(-5, 5);
+    const fall = Math.max(0, viewportHeight - origin.top) + size;
+    const duration = (upwardSpeed + Math.sqrt(upwardSpeed ** 2 + 2 * gravity * fall)) / gravity;
+    const segments = Math.ceil(duration * 24);
+    const frames = Array.from({ length: segments + 1 }, (_, index) => {
+        const time = duration * index / segments;
+        const x = origin.x + horizontalSpeed * (1 - Math.exp(-horizontalDrag * time)) / horizontalDrag;
+        const y = origin.y - upwardSpeed * time + gravity * time ** 2 / 2;
+        return { transform: transform(x, y, angle + spin * time, size), opacity: 1 };
     });
-    return image.animate(frames, {
-        duration: randomBetween(760, 1130),
-        delay: randomBetween(0, 40),
-        fill: 'both',
-    });
+
+    return image.animate(frames, { duration: duration * 1000, fill: 'both' });
 }
 
-function fadeLoot(image, path, distance) {
+function fadeLoot(image, origin, index) {
+    const direction = (index / (spriteNames.length - 1) - .5) * Math.PI * .75;
     const position = transform(
-        distance * path.spread * .77, -distance * path.height * .8, Math.sign(path.spread) * 14, .8,
+        origin.x + Math.sin(direction) * 86,
+        origin.y - Math.cos(direction) * 66,
+        direction * .3,
+        38,
     );
     return image.animate([
         { transform: position, opacity: 0 },
-        { transform: position, opacity: 1, offset: .18 },
-        { transform: position, opacity: 1, offset: .7 },
+        { transform: position, opacity: 1, offset: .24 },
+        { transform: position, opacity: 1, offset: .68 },
         { transform: position, opacity: 0 },
-    ], { duration: 500, fill: 'both' });
+    ], { duration: 480, fill: 'both' });
+}
+
+async function revealLetters(scene, reducedMotion) {
+    if (reducedMotion.matches) {
+        scene.dataset.lootIntro = 'skip';
+        return;
+    }
+
+    const paint = scene.querySelector('.promo-landing__letter .promo-landing__letter-paint');
+    try {
+        if (paint) {
+            const atlas = new Image();
+            atlas.src = getComputedStyle(paint).backgroundImage.slice(4, -1).replace(/^["']|["']$/g, '');
+            await atlas.decode();
+        } else {
+            await document.fonts.ready;
+        }
+
+        const letter = scene.querySelector('[data-loot-letter]');
+        const waiting = letter?.getAnimations().some((animation) => animation.animationName === 'lng26-loot-letter-wait');
+        scene.dataset.lootIntro = waiting && !reducedMotion.matches ? 'play' : 'skip';
+    } catch {
+        scene.dataset.lootIntro = 'skip';
+    }
 }
 
 export default function initLootChest(root, reducedMotion) {
+    const scene = root.querySelector('[data-loot-scene]');
     const chest = root.querySelector('[data-loot-chest]');
     const lid = root.querySelector('[data-loot-lid]');
     const glow = root.querySelector('[data-loot-glow]');
+    const anchor = root.querySelector('[data-loot-origin]');
     const layer = root.querySelector('[data-loot-burst]');
-    if (!chest || !lid || !glow || !layer) return;
+    if (!scene || !chest || !lid || !glow || !anchor || !layer) return;
+    const movingParts = scene.querySelectorAll('[data-loot-motion]');
+    const goldLetters = [...scene.querySelectorAll('[data-loot-gold]')];
+    revealLetters(scene, reducedMotion);
 
-    const sprites = {};
-    for (const name of spriteNames) {
-        const image = new Image();
-        image.src = `${layer.dataset.lootBurst}loot-${name}`;
-        image.alt = '';
-        image.className = 'promo-landing__particle';
-        sprites[name] = image;
+    let visible = !('IntersectionObserver' in window);
+    const syncAmbientMotion = () => scene.toggleAttribute('data-loot-active', visible && !document.hidden);
+    if (!visible) {
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            syncAmbientMotion();
+        }).observe(scene);
     }
+    document.addEventListener('visibilitychange', syncAmbientMotion);
+    syncAmbientMotion();
+
+    const sprites = spriteNames.map((name) => {
+        const image = new Image();
+        image.src = `${layer.dataset.lootBurst}loot-${name}.png`;
+        image.alt = '';
+        image.className = 'promo-loot-burst__particle';
+        return image;
+    });
 
     chest.hidden = false;
     chest.addEventListener('click', () => {
-        if (layer.firstElementChild) return;
-
         const reduced = reducedMotion.matches;
-        if (!reduced) {
+        const count = reduced ? sprites.length : burstCount;
+        if (layer.childElementCount > (reduced ? 0 : burstCount * 2)) return;
+
+        const nextLetter = goldLetters.find((letter) => !letter.hasAttribute('data-loot-gilded'));
+        if (nextLetter) {
+            nextLetter.setAttribute('data-loot-gilded', '');
+            if (!reduced) {
+                nextLetter.firstElementChild.animate(
+                    [{ scale: 1 }, { scale: 1.25 }, { scale: 1 }],
+                    { duration: 320, easing: 'ease-out' },
+                );
+            }
+        } else {
+            goldLetters.forEach((letter) => letter.removeAttribute('data-loot-gilded'));
+        }
+
+        if (!reduced && !lid.getAnimations().length) {
             lid.animate([
                 { transform: rotateLid(0) },
-                { transform: rotateLid(-20), offset: .28 },
-                { transform: rotateLid(5), offset: .62 },
+                { transform: rotateLid(-26), offset: .28, easing: 'cubic-bezier(.3,0,.6,1)' },
+                { transform: rotateLid(7), offset: .62 },
                 { transform: rotateLid(-2), offset: .82 },
                 { transform: rotateLid(0) },
             ], { duration: 640, easing: 'cubic-bezier(.2,.7,.3,1)' });
             glow.animate([
                 { filter: 'brightness(1)' },
-                { filter: 'brightness(1.9)', offset: .25 },
-                { filter: 'brightness(1.35)', offset: .5 },
+                { filter: 'brightness(1.9)', offset: .3 },
                 { filter: 'brightness(1)' },
-            ], { duration: 600, easing: 'ease-out' });
+            ], { duration: 600 });
+            for (const part of movingParts) {
+                part.animate([
+                    { scale: '1' },
+                    { scale: '1.03 .96', offset: .2 },
+                    { scale: '1' },
+                ], { duration: 300 });
+            }
         }
 
-        const distance = Math.min(layer.clientWidth, layer.clientHeight) * .32;
-        for (const path of reduced ? lootPaths : burstPaths) {
-            const image = sprites[path.sprite].cloneNode();
-            layer.append(image);
-            const flight = reduced ? fadeLoot(image, path, distance) : launch(image, distance);
+        const source = anchor.getBoundingClientRect();
+        const bounds = layer.getBoundingClientRect();
+        const origin = { x: source.x - bounds.x, y: source.y - bounds.y, top: source.y };
+        const viewportHeight = document.documentElement.clientHeight;
+        const particles = Array.from({ length: count }, (_, index) => {
+            const sprite = sprites[index] ?? sprites[Math.floor(Math.random() * sprites.length)];
+            return sprite.cloneNode();
+        });
+        layer.append(...particles);
+        for (const [index, image] of particles.entries()) {
+            const flight = reduced ? fadeLoot(image, origin, index) : launch(image, origin, viewportHeight);
             const remove = () => image.remove();
             flight.finished.then(remove, remove);
         }

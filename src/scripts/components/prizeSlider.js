@@ -62,6 +62,10 @@ export default function initPrizeSlider(slider) {
     function syncControls() {
         const item = items[index];
         const card = item.querySelector('.promo-feature__showcase');
+        const height = `${item.offsetHeight}px`;
+        if (viewport.style.getPropertyValue('--slide-viewport-height') !== height) {
+            viewport.style.setProperty('--slide-viewport-height', height);
+        }
         if (card) {
             const y = card.getBoundingClientRect().top - slider.getBoundingClientRect().top;
             slider.style.setProperty('--slide-controls-top', `${Math.round(y + 86)}px`);
@@ -179,4 +183,5 @@ export default function initPrizeSlider(slider) {
     });
     items.forEach((item) => resize.observe(item));
     select(0);
+    syncControls();
 }

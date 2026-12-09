@@ -29,7 +29,6 @@ export const sampleTicketOrders = [
     { id: 47952318, start: 3186604, count: 5 },
 ];
 export const sampleTicketCount = sampleTicketOrders.reduce((total, order) => total + order.count, 0);
-export const marketplace = 'https://funpay.com/';
 export const pcArticles = [
     'https://hyperpc.ru/for-buyers/promo/funpay-hyperpc-ps5',
     null,
@@ -38,18 +37,18 @@ export const pcArticles = [
     'https://hyperpc.ru/project/clients/concept-funpay',
 ] as const;
 export const pcVideos = [
-    'https://youtu.be/fCtcxniqERA',
+    { id: 'fCtcxniqERA', start: 0 },
     null,
-    'https://youtu.be/w7xwNwedEYI',
-    'https://www.youtube.com/watch?v=Vy3mRUGNmQU&t=377s',
-    'https://www.youtube.com/watch?v=TBd5w6SPwWc&t=2s',
+    { id: 'w7xwNwedEYI', start: 0 },
+    { id: 'Vy3mRUGNmQU', start: 377 },
+    { id: 'TBd5w6SPwWc', start: 2 },
 ] as const;
 export const pastPcSpecs = [
     null,
-    null,
-    ['RTX 5090\nGameRock', '96 GB DDR5 RAM', '6 TB SSD', 'Ryzen 9 9950X3D2'],
-    ['RTX 5090 ROG\nAstral BTF', '64 GB DDR5 RAM', '6 TB SSD', 'Ryzen 9 9950X3D'],
-    ['RTX 5090\nGameRock', '64 GB DDR5 RAM', '6 TB SSD', 'Ryzen 7 9800X3D'],
+    ['RTX 5090 ROG\nASTRAL', 'AMD RYZEN 9\n9950X3D2', '96 GB DDR5', '6 TB SSD'],
+    ['RTX 5090\nGAMEROCK', 'AMD RYZEN 9\n9950X3D2', '96 GB DDR5', '6 TB SSD'],
+    ['RTX 5090 ROG\nASTRAL BTF', 'AMD RYZEN 9\n9950X3D', '64 GB DDR5', '6 TB SSD'],
+    ['RTX 5090\nGAMEROCK', 'AMD RYZEN 7\n9800X3D', '64 GB DDR5', '6 TB SSD'],
 ] as const;
 export const prizeAssets = [
     { key: 'setup', count: 1 }, { key: 'chair', count: 3 }, { key: 'iphone', count: 3 },

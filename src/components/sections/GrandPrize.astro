@@ -68,7 +68,10 @@ const slides = t.pcs.map(([title, copy], index) => ({
                             </picture>
                             {index === 0 && (
                                 <>
-                                    <div class="promo-feature__light-layer" aria-hidden="true"></div>
+                                    <picture class="promo-feature__light-layer" aria-hidden="true">
+                                        <source media={compactLayoutMedia} srcset={promoAsset(`${caseArt}-mobile.webp`)} width="581" height="438">
+                                        <img class="promo-feature__pc promo-feature__pc-light" src={promoAsset(`${caseArt}.webp`)} alt="" width="736" height="752">
+                                    </picture>
                                     <button type="button" class="promo-power" data-pc-power aria-pressed="false" aria-label={t.pcLight}><span class="promo-power__face" aria-hidden="true"></span><span class="promo-icon promo-icon--power" aria-hidden="true"></span></button>
                                 </>
                             )}
@@ -92,17 +95,22 @@ const slides = t.pcs.map(([title, copy], index) => ({
                             <ul class="promo-feature__spec-grid">
                                 {specs.map((spec, specIndex) => (
                                     <li class:list={[index === 0 && specIndex === 3 && 'is-console']}>
-                                        {spec.split('\n').map((part, partIndex) => <>{partIndex > 0 && <br class="promo-feature__desktop-break">}{partIndex > 0 && ' '}{part}</>)}
+                                        {spec.split('\n').map((part, partIndex) => <>{partIndex > 0 && <br>}{partIndex > 0 && ' '}{part}</>)}
                                     </li>
                                 ))}
                             </ul>
                         )}
-                        <picture class="promo-feature__detail">
-                            <source media={compactLayoutMedia} srcset={promoAsset(`slider-photo-${media}-mobile.webp`)} width="656" height="200">
-                            <img src={promoAsset(`slider-photo-${media}.webp`)} alt="" width="660" height={media === 'personality' ? 273 : 341} loading="lazy">
-                        </picture>
+                        <a class="promo-feature__detail" href={promoAsset(`slider-zoom-${media}.webp`)} data-open-media="photo" data-media-title={title} aria-label={`${t.enlargePhoto} — ${title}`} target="_blank" rel="noopener">
+                            <picture>
+                                <source media={compactLayoutMedia} srcset={promoAsset(`slider-photo-${media}-mobile.webp`)} width="656" height="200">
+                                <img src={promoAsset(`slider-photo-${media}.webp`)} alt="" width="660" height={media === 'personality' ? 340 : 444} loading="lazy">
+                            </picture>
+                        </a>
                         {video && (
-                            <a class="promo-feature__video" href={video} target="_blank" rel="noopener">
+                            <a class="promo-feature__video"
+                                href={`https://www.youtube.com/watch?v=${video.id}${video.start ? `&t=${video.start}s` : ''}`}
+                                data-open-media="video" data-video-id={video.id} data-video-start={video.start || undefined}
+                                data-media-title={`${index === 0 ? t.videoTitle : t.prizeVideoTitle} — ${title}`} target="_blank" rel="noopener">
                                 <span class="promo-feature__video-copy"><small>{t.video}</small><strong>{index === 0 ? t.videoTitle : t.prizeVideoTitle}</strong></span>
                                 <span class="promo-feature__video-preview">
                                     <picture>
@@ -114,10 +122,12 @@ const slides = t.pcs.map(([title, copy], index) => ({
                             </a>
                         )}
                         {media === 'personality' && (
-                            <picture class="promo-feature__detail promo-feature__poster">
-                                <source media={compactLayoutMedia} srcset={promoAsset('slider-video-personality-mobile.webp')} width="651" height="200">
-                                <img src={promoAsset('slider-video-personality.webp')} alt="" width="655" height="273" loading="lazy">
-                            </picture>
+                            <a class="promo-feature__detail promo-feature__poster" href={promoAsset('slider-zoom-personality-poster.webp')} data-open-media="photo" data-media-title={title} aria-label={`${t.enlargePhoto} — ${title}`} target="_blank" rel="noopener">
+                                <picture>
+                                    <source media={compactLayoutMedia} srcset={promoAsset('slider-video-personality-mobile.webp')} width="651" height="200">
+                                    <img src={promoAsset('slider-video-personality.webp')} alt="" width="656" height="342" loading="lazy">
+                                </picture>
+                            </a>
                         )}
                     </div>
                 </article>

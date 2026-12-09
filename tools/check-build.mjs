@@ -35,6 +35,9 @@ test('all locales render with the same external CSS and JavaScript files', async
         if (file in expectedPages) assert.equal(lang, expectedPages[file], file);
 
         assert.match(html, /<main class="funpay-ny2027"(?=[\s>])/, file);
+        assert.match(html, /\n    <head>\n/, file);
+        assert.doesNotMatch(html, /\u00a0/, file);
+        if (file.startsWith('home')) assert.match(html, /&nbsp;/, file);
         assert.doesNotMatch(html, /<style\b|\sstyle=/i, file);
         const stylesheets = html.match(/<link\b[^>]*\brel="stylesheet"[^>]*>/g) ?? [];
         assert.equal(stylesheets.length, 1, file);
@@ -84,6 +87,8 @@ test('participant pages open with the ticket list and guest pages open with the 
         assert.doesNotMatch(participant, /campaign-tabs__action--join/, participantFile);
         assert.match(guest, /<button[^>]*data-campaign-tab="rules"[^>]*aria-selected="true"/, guestFile);
         assert.match(guest, /<div[^>]*data-campaign-ticket-list[^>]*\shidden\b/, guestFile);
+        assert.equal((guest.match(/<button[^>]*\bdata-campaign-join(?=[\s>])/g) ?? []).length, 2, guestFile);
+        assert.doesNotMatch(guest, /<a\b[^>]*\bhref="\.\/participant(?:-eng|-ua)?\.html"/, guestFile);
     }
 });
 

@@ -120,22 +120,13 @@ export const prizeDialogCopy: Record<Locale, Record<PrizeKey, PrizeDialogCopy>> 
         code20: {
             title: "20\u00a0000\u00a0₽ на игры",
             description: [
-                "Мечта геймера.",
-                "Просто бюджет на покупку игр, услуг, предметов\u2028и прочих товаров с\u00a0нашего сайта.",
-                "[Купить робуксов на FunPay] на них тоже сможешь.",
-            ],
-            mobileDescription: [
-                "Мечта геймера.",
-                "Просто бюджет на покупку игр, услуг, предметов и\u00a0прочих товаров с\u00a0нашего сайта.",
-                "[Купить робуксов на FunPay] на них тоже сможешь.",
+                "Мечта геймера. Просто бюджет на покупку игр, услуг, предметов и\u00a0прочих товаров с\u00a0нашего сайта. [Купить робуксов на FunPay] на них тоже сможешь.",
             ],
         },
         code15: {
             title: "15\u00a0000\u00a0₽ на игры",
             description: [
-                "Тоже мечта геймера.",
-                "Тоже бюджет на покупку всякого разного геймерского на нашем сайте, просто немного меньше, чем в\u00a0соседнем призе.",
-                "От себя советуем вложиться в\u00a0[покупку сфер для Path of Exile 2 на FunPay].",
+                "Тоже мечта геймера. Тоже бюджет на покупку всякого разного геймерского на нашем сайте, просто немного меньше, чем в\u00a0соседнем призе. От себя советуем вложиться в\u00a0[покупку сфер для Path of Exile 2 на FunPay].",
             ],
         },
     },
@@ -207,17 +198,13 @@ export const prizeDialogCopy: Record<Locale, Record<PrizeKey, PrizeDialogCopy>> 
         code20: {
             title: '€200 to spend on games',
             description: [
-                'A gamer’s dream.',
-                'A budget for games, services, items, and other products on our site.',
-                'You can [buy Robux on FunPay] with it, too.',
+                'A gamer’s dream. A budget for games, services, items, and other products on our site. You can [buy Robux on FunPay] with it, too.',
             ],
         },
         code15: {
             title: '€150 to spend on games',
             description: [
-                'Another gamer’s dream.',
-                'A budget to spend on gaming goods on our site, a little smaller than the prize next to it.',
-                'Our pick? [Get some Path of Exile 2 orbs on FunPay].',
+                'Another gamer’s dream. A budget to spend on gaming goods on our site, a little smaller than the prize next to it. Our pick? [Get some Path of Exile 2 orbs on FunPay].',
             ],
         },
     },
@@ -289,17 +276,13 @@ export const prizeDialogCopy: Record<Locale, Record<PrizeKey, PrizeDialogCopy>> 
         code20: {
             title: '200 € на ігри',
             description: [
-                'Мрія геймера.',
-                'Просто бюджет на купівлю ігор, послуг, предметів та інших товарів із нашого сайту.',
-                '[Купити робукси на FunPay] за них теж зможеш.',
+                'Мрія геймера. Просто бюджет на купівлю ігор, послуг, предметів та інших товарів із нашого сайту. [Купити робукси на FunPay] за них теж зможеш.',
             ],
         },
         code15: {
             title: '150 € на ігри',
             description: [
-                'Теж мрія геймера.',
-                'Теж бюджет на різні ігрові товари на нашому сайті, просто трохи менший, ніж у\u00a0сусідньому призі.',
-                'Від себе радимо витратити його на [сфери для Path of Exile 2 на FunPay].',
+                'Теж мрія геймера. Теж бюджет на різні ігрові товари на нашому сайті, просто трохи менший, ніж у\u00a0сусідньому призі. Від себе радимо витратити його на [сфери для Path of Exile 2 на FunPay].',
             ],
         },
     },

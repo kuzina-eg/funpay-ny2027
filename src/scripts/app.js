@@ -40,18 +40,20 @@ for (const root of document.querySelectorAll('.funpay-ny2027')) {
     if (!tabs || !slider || !clock) continue;
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    initCampaignTabs(tabs);
+    function openCampaignTab(name, behavior = reduced.matches ? 'instant' : 'smooth') {
+        tabs.dispatchEvent(new CustomEvent('promo:tab', { detail: name }));
+        tabs.scrollIntoView({ behavior });
+        tabs.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
+    }
+
+    initCampaignTabs(tabs, root);
     initLootChest(root, reduced);
-    initPromoDialog(root);
+    initPromoDialog(root, (name) => openCampaignTab(name, 'instant'));
     initPrizeSlider(slider);
     initShowcase(root);
     initCountdown(clock);
     initSnow(root);
     initPrizeThaw(root, reduced);
-
-    const ticketBalance = root.querySelector('[data-campaign-overview-tickets]');
-    const heroTickets = root.querySelector('[data-promo-ticket-count]');
-    if (ticketBalance && heroTickets) heroTickets.textContent = ticketBalance.textContent;
 
     if (['overview', 'tickets', 'rules', 'faq'].includes(location.hash.slice(1))) {
         requestAnimationFrame(() => tabs.scrollIntoView());
@@ -71,8 +73,6 @@ for (const root of document.querySelectorAll('.funpay-ny2027')) {
         const tab = event.target.closest('[data-promo-tab]');
         if (!tab) return;
         event.preventDefault();
-        tabs.dispatchEvent(new CustomEvent('promo:tab', { detail: tab.dataset.promoTab }));
-        tabs.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth' });
-        tabs.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
+        openCampaignTab(tab.dataset.promoTab);
     });
 }
