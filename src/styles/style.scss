@@ -1384,21 +1384,21 @@
         .promo-snow-menu:not([data-snow-open]) [data-snow-toggle][data-hotspot-covered] { visibility: hidden; }
         .promo-feature__count { position: absolute; top: 166px; left: 50%; translate: -50% 0; font-size: 16px; line-height: 23px; }
         .promo-feature__viewport {
-            height: var(--slide-viewport-height, auto);
             border-radius: 24px;
             overflow: clip;
             background: var(--promo-slide-surface);
-            transition: height 320ms var(--ease-slide);
         }
         .promo-feature__track {
             display: grid;
             grid-auto-flow: column;
             grid-auto-columns: 100%;
-            align-items: start;
+            // Share the height of the tallest description so the images stay aligned on slide changes.
+            grid-template-rows: auto auto auto;
         }
         .promo-feature__slide {
+            grid-row: 1 / -1;
             grid-template-columns: minmax(0, 1fr);
-            grid-template-rows: auto auto auto;
+            grid-template-rows: subgrid;
             height: auto;
             min-height: 0;
             padding: 12px;
@@ -1417,7 +1417,6 @@
         .promo-feature__copy p { max-width: none; font-size: 14px; line-height: 21px; }
         .promo-feature__copy .promo-button { width: 100%; min-height: 47px; margin-top: 0; box-shadow: none; }
         .promo-feature__presentation { min-height: 270px; align-items: start; container-type: inline-size; }
-        .promo-feature__slide--personality .promo-feature__presentation { min-height: 262px; }
         .promo-feature__showcase { top: -5px; width: min(calc(100% - 1px), 327px); aspect-ratio: 327 / 251; margin: 0 auto; }
         .promo-feature__showcase--personality .promo-feature__pc {
             top: 6.37%;
@@ -1525,7 +1524,6 @@
         .promo-button,
         .promo-round,
         .promo-prize-card,
-        .promo-feature__viewport,
         .promo-feature__track,
         .promo-feature__slide,
         .promo-feature__page,

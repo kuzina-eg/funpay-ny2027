@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import postcss from 'postcss';
 import config from '../astro.config.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
@@ -94,7 +95,6 @@ test('participant pages open with the ticket list and guest pages open with the 
 
 test('the stylesheet stays scoped and uses whole pixels for fixed lengths', async () => {
     const css = await readFile(new URL('css/style.css', dist), 'utf8');
-    const { default: postcss } = await import('postcss');
     const stylesheet = postcss.parse(css);
     stylesheet.walkAtRules('import', () => assert.fail('Unexpected CSS import'));
     stylesheet.walkDecls((declaration) => {
@@ -115,4 +115,26 @@ test('the stylesheet stays scoped and uses whole pixels for fixed lengths', asyn
             );
         }
     });
+});
+
+test('mobile grand-prize slides share content-sized rows', async () => {
+    const css = await readFile(new URL('css/style.css', dist), 'utf8');
+    const stylesheet = postcss.parse(css);
+    const styles = { track: {}, slide: {}, viewport: {} };
+
+    stylesheet.walkAtRules('media', (media) => {
+        if (media.params.replace(/\s/g, '') !== '(width<992px)') return;
+        media.walkRules((rule) => {
+            for (const [part, declarations] of Object.entries(styles)) {
+                if (!rule.selectors.includes(`${scope} .promo-feature__${part}`)) continue;
+                rule.walkDecls(({ prop, value }) => { declarations[prop] = value; });
+            }
+        });
+    });
+
+    assert.equal(styles.track.display, 'grid');
+    assert.equal(styles.track['grid-template-rows'], 'auto auto auto');
+    assert.match(styles.slide['grid-row'] ?? '', /^1\s*\/\s*-1$/);
+    assert.equal(styles.slide['grid-template-rows'], 'subgrid');
+    assert.equal(styles.viewport.height ?? 'auto', 'auto', 'The viewport height must follow the shared rows');
 });

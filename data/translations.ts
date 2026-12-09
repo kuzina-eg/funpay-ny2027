@@ -73,7 +73,7 @@ export const translations: Record<Locale, CampaignCopy> = {
         buy: 'Покупай и\u00a0продавай',
         prizeCta: 'Хочешь залутать?',
         pcs: [
-            ['PS5-GTA6-WTF-PC', 'ПК-подарок для консольщика от HYPERPC — в честь запуска GTA VI. PS5 стоит прямо внутри корпуса.'],
+            ['PS5-GTA6-WTF-PC', 'ПК-подарок для консольщика от HYPERPC — в честь запуска GTA\u00a0VI. PS5 стоит прямо внутри корпуса.'],
             ['Разноплановая личность', 'Не просто комп, а целый ПК-стол для Тихона из Калуги.\nС отсылками к его увлечениям, семье и утончённому вкусу.'],
             ['Системный блокс', 'Уместили весь Roblox в один ПК для Максима из Саратова. Знакомые плейсы, культовые мемы и какая-то подозрительная фигурка ящерицы-горничной…'],
             ['Изумрудный сон', 'Вика из Ставрополя получила комп сразу с двумя ипостасями своей любимой героини Изеры: эльфийской и драконьей.\nНаш самый волшебный приз.'],
@@ -126,7 +126,7 @@ export const translations: Record<Locale, CampaignCopy> = {
         buy: 'Buy and sell',
         prizeCta: 'Want to get some loot?',
         pcs: [
-            ['PS5-GTA6-WTF-PC', 'A HYPERPC gift for a console fan to mark the launch of GTA VI. The PS5 sits right inside the case.'],
+            ['PS5-GTA6-WTF-PC', 'A HYPERPC gift for a console fan to mark the launch of GTA\u00a0VI. The PS5 sits right inside the case.'],
             ['A many-sided personality', 'A full PC desk for Tikhon from Kaluga, with nods to his hobbies, family and refined taste.'],
             ['System Blox', 'We fit all of Roblox into a single PC for Maksim from Saratov. Familiar experiences, iconic memes and a suspicious lizard maid figurine…'],
             ['Emerald dream', 'Vika from Stavropol got a PC with both forms of her favorite character, Ysera: elf and dragon. Our most magical prize.'],
@@ -179,7 +179,7 @@ export const translations: Record<Locale, CampaignCopy> = {
         buy: 'Купуй і\u00a0продавай',
         prizeCta: 'Хочеш залутати?',
         pcs: [
-            ['PS5-GTA6-WTF-PC', 'ПК від HYPERPC для шанувальника консолей до виходу GTA VI. PS5 стоїть просто всередині корпусу.'],
+            ['PS5-GTA6-WTF-PC', 'ПК від HYPERPC для шанувальника консолей до виходу GTA\u00a0VI. PS5 стоїть просто всередині корпусу.'],
             ['Різнобічна особистість', 'Цілий ПК-стіл для Тихона з Калуги з відсиланнями до його захоплень, родини й витонченого смаку.'],
             ['Системний блокс', 'Умістили весь Roblox в один ПК для Максима із Саратова. Знайомі плейси, культові меми й підозріла фігурка ящірки-покоївки…'],
             ['Смарагдовий сон', 'Віка зі Ставрополя отримала ПК з обома подобами улюбленої героїні Ізери: ельфійською і драконячою. Наш найчарівніший приз.'],
@@ -264,7 +264,7 @@ export const campaignTabsCopy = {
         actions: { buy: 'Иду покупать', sell: 'Иду продавать', vk: 'ВК' },
         faq: [
             { question: 'Где посмотреть полные правила розыгрыша?', answer: 'Полные правила розыгрыша можно ', rulesLink: 'прочитать здесь' },
-            { question: 'После покупки не пришли билеты. Что делать?', answer: 'Похоже, что-то пошло не так. Пожалуйста, обратитесь в\u00a0поддержку. Вам помогут получить недостающие билеты.' },
+            { question: 'После покупки не пришли билеты. Что делать?', answer: 'Если вы выполнили все условия акции, билеты должны были начислиться. Проверьте, нажали\u00a0ли вы кнопку «Участвовать» и\u00a0соответствует\u00a0ли ваш заказ условиям акции.' },
             { question: 'В\u00a0какой валюте учитываются покупки?', answer: 'Покупки учитываются в\u00a0любой валюте.' },
             { question: 'Я покупал на FunPay, но не знал об акции. Билеты придут?', answer: 'Да. В\u00a0розыгрыше учитываются все покупки, совершенные с\u00a015\u00a0декабря по 15\u00a0января. Пожалуйста, нажмите «Участвовать» на главной странице Лутереи, и\u00a0мы начислим билеты за покупки.' },
             { question: 'Из какой страны можно участвовать?', answer: 'Можно участвовать из любой страны.' },
@@ -289,7 +289,7 @@ export const campaignTabsCopy = {
         actions: { buy: 'Shop now', sell: 'Start selling', vk: 'VK' },
         faq: [
             { question: 'Where can I read the full giveaway rules?', answer: 'You can read the full giveaway rules ', rulesLink: 'here' },
-            { question: 'I didn’t get tickets after making a purchase. What should I do?', answer: 'It looks like something went wrong. Please contact support. They’ll help you get your missing tickets.' },
+            { question: 'I didn’t get tickets after making a purchase. What should I do?', answer: 'If you met all the promotion requirements, you should have received tickets. Check whether you clicked “Enter the draw” and whether your order meets the promotion requirements.' },
             { question: 'Which currencies count toward the draw?', answer: 'Purchases in any currency count.' },
             { question: 'I bought something on FunPay without knowing about the promotion. Will I get tickets?', answer: 'Yes. All purchases made from 15\u00a0December through 15\u00a0January count toward the draw. Please click “Enter the draw” on the Lootery homepage, and we’ll credit you with tickets for your purchases.' },
             { question: 'Which countries can I enter the draw from?', answer: 'You can enter from any country.' },
@@ -314,7 +314,7 @@ export const campaignTabsCopy = {
         actions: { buy: 'Іду купувати', sell: 'Іду продавати', vk: 'VK' },
         faq: [
             { question: 'Де переглянути повні правила розіграшу?', answer: 'Повні правила розіграшу можна ', rulesLink: 'прочитати тут' },
-            { question: 'Після покупки не надійшли квитки. Що робити?', answer: 'Схоже, щось пішло не так. Будь ласка, зверніться до служби підтримки. Вам допоможуть отримати квитки, яких бракує.' },
+            { question: 'Після покупки не надійшли квитки. Що робити?', answer: 'Якщо ви виконали всі умови акції, квитки мали нарахуватися. Перевірте, чи\u00a0натиснули ви кнопку «Взяти участь» і\u00a0чи відповідає ваше замовлення умовам акції.' },
             { question: 'У\u00a0якій валюті враховуються покупки?', answer: 'Покупки враховуються в\u00a0будь-якій валюті.' },
             { question: 'Я купував на FunPay, але не знав про акцію. Чи отримаю квитки?', answer: 'Так. У\u00a0розіграші враховуються всі покупки, здійснені з\u00a015\u00a0грудня до 15\u00a0січня включно. Будь ласка, натисніть «Взяти участь» на головній сторінці Лутереї, і\u00a0ми нарахуємо квитки за покупки.' },
             { question: 'З\u00a0якої країни можна взяти участь?', answer: 'Можна взяти участь із будь-якої країни.' },
