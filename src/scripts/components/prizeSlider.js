@@ -6,6 +6,7 @@ export default function initPrizeSlider(slider) {
     const steps = [...slider.querySelectorAll('[data-slide-step]')];
     const counter = slider.querySelector('[data-slide-count]');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = !('IntersectionObserver' in window);
     let index = 0;
     let drag;
     let suppressClickUntil = 0;
@@ -21,6 +22,19 @@ export default function initPrizeSlider(slider) {
     let fadeTimer;
     let counterFade;
     let outgoingCount;
+
+    function syncAmbientMotion() {
+        slider.toggleAttribute('data-slide-motion', visible && !document.hidden);
+    }
+
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            syncAmbientMotion();
+        }).observe(viewport);
+    }
+    document.addEventListener('visibilitychange', syncAmbientMotion);
+    syncAmbientMotion();
 
     function updateCounter() {
         const value = `${String(index + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
@@ -51,7 +65,6 @@ export default function initPrizeSlider(slider) {
         if (card) {
             const y = card.getBoundingClientRect().top - slider.getBoundingClientRect().top;
             slider.style.setProperty('--slide-controls-top', `${Math.round(y + 86)}px`);
-            slider.style.setProperty('--slide-height', `${item.offsetHeight}px`);
         }
     }
 

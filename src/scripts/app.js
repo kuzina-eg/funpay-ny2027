@@ -58,6 +58,16 @@ for (const root of document.querySelectorAll('.funpay-ny2027')) {
     }
 
     root.addEventListener('click', (event) => {
+        const prizeLink = event.target.closest('a[href="#grand-prize"]');
+        if (prizeLink) {
+            if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            if (location.hash !== prizeLink.hash) history.pushState(history.state, '', prizeLink.hash);
+            slider.focus({ preventScroll: true });
+            slider.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth' });
+            return;
+        }
+
         const tab = event.target.closest('[data-promo-tab]');
         if (!tab) return;
         event.preventDefault();

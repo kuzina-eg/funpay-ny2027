@@ -15,7 +15,7 @@ export function pageSlug(page: PageId, locale: Locale) {
 
 export function promoAsset(file: string) {
     const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-    return `${base}img/lng26/${file}`;
+    return `${base}img/ny2027/${file}`;
 }
 
 export const campaignEnd = '2027-01-16T00:00:00+03:00';

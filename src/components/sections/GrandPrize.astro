@@ -30,9 +30,9 @@ const slides = t.pcs.map(([title, copy], index) => ({
 }));
 ---
 
-<section class="promo-feature promo-tile" id="grand-prize" data-snow-cap="desktop-section" data-promo-slider>
+<section class="promo-feature promo-tile" id="grand-prize" tabindex="-1" aria-labelledby="grand-prize-heading" data-snow-cap="desktop-section" data-promo-slider>
     <div class="promo-feature__header">
-        <h2 class="promo-heading">{t.mainPrize[0]} <span>{t.mainPrize[1]}</span></h2>
+        <h2 class="promo-heading" id="grand-prize-heading">{t.mainPrize[0]} <span>{t.mainPrize[1]}</span></h2>
         <div class="promo-feature__navigation">
             <button type="button" class="promo-round promo-round--arrow promo-feature__prev" data-slide-step="-1" aria-label={t.previous} disabled><i class="promo-chevron promo-chevron--left" aria-hidden="true"></i></button>
             <span class="promo-feature__count"><span data-slide-count aria-live="polite">01 / 05</span></span>
@@ -68,10 +68,7 @@ const slides = t.pcs.map(([title, copy], index) => ({
                             </picture>
                             {index === 0 && (
                                 <>
-                                    <picture class="promo-feature__light-layer" aria-hidden="true">
-                                        <source media={compactLayoutMedia} srcset={promoAsset(`${caseArt}-mobile.webp`)} width="581" height="438">
-                                        <img class="promo-feature__pc promo-feature__pc-light" src={promoAsset(`${caseArt}.webp`)} alt="" width="736" height="752">
-                                    </picture>
+                                    <div class="promo-feature__light-layer" aria-hidden="true"></div>
                                     <button type="button" class="promo-power" data-pc-power aria-pressed="false" aria-label={t.pcLight}><span class="promo-power__face" aria-hidden="true"></span><span class="promo-icon promo-icon--power" aria-hidden="true"></span></button>
                                 </>
                             )}

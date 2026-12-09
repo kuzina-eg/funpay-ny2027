@@ -1,5 +1,5 @@
 ---
-import { sampleTicketCount, sampleTicketOrders, type Locale } from '@data/site';
+import { compactLayoutMedia, sampleTicketCount, sampleTicketOrders, type Locale } from '@data/site';
 import { campaignTabsCopy } from '@data/translations';
 
 const tabNames = ['overview', 'tickets', 'rules', 'faq'] as const;
@@ -17,7 +17,7 @@ const overviewItems = locale === 'ru' ? [
     { title: copy.overview[1].title.replace(' — ', '\n— '), text: copy.overview[1].text.replace(' Накопить', '\nНакопить') },
 ] : copy.overview;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const asset = (name: string) => `${base}img/lng26/${name}`;
+const asset = (name: string) => `${base}img/ny2027/${name}`;
 const buyHref = 'https://funpay.com/';
 const sellHref = 'https://funpay.com/orders/trade';
 const socials = [
@@ -97,7 +97,10 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
                     <span class="campaign-tabs__ticket-glow"></span>
                     <span class="campaign-tabs__ticket-arrows"></span>
                     <div class="campaign-tabs__ticket-shadow"><div class="campaign-tabs__ticket"><span>0</span>{ticketWord(0)}</div></div>
-                    <img class="campaign-tabs__ticket-snow" src={asset('ticket-snowflake.webp')} width="128" height="128" alt="" />
+                    <picture class="campaign-tabs__ticket-snow">
+                        <source media={compactLayoutMedia} srcset={asset('ticket-snowflake-mobile.webp')}>
+                        <img src={asset('ticket-snowflake.webp')} width="128" height="128" alt="">
+                    </picture>
                 </div>
                 <div class="campaign-tabs__empty-copy">
                     <h3 class="campaign-tabs__title">{copy.tickets.emptyTitle}</h3>

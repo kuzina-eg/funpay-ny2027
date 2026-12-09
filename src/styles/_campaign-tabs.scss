@@ -3,9 +3,9 @@
         --campaign-text: var(--c-text, #07122e);
         --campaign-muted: var(--c-muted, #959caa);
         --campaign-accent: var(--c-accent, #255fe4);
-        --campaign-frost: url('/img/lng26/frost-corner.webp');
-        --campaign-crystals: url('/img/lng26/crystals.webp');
-        --campaign-hoar: url('/img/lng26/frost-hoar.webp');
+        --campaign-frost: url('/img/ny2027/frost-corner.webp');
+        --campaign-crystals: url('/img/ny2027/crystals.webp');
+        --campaign-hoar: url('/img/ny2027/frost-hoar.webp');
         --campaign-card: linear-gradient(180deg, rgb(255 255 255 / 95%), rgb(224 235 255 / 70%));
         --campaign-border: 2px solid #fff;
         --campaign-hairline: inset 0 0 0 2px #fff;
@@ -25,13 +25,13 @@
         --campaign-label-line: 17px;
         --campaign-shift: cubic-bezier(.23, 1, .32, 1);
         position: relative;
+        isolation: isolate;
         padding: 32px;
         border: var(--campaign-border);
         border-radius: 32px;
-        background: linear-gradient(180deg, rgb(255 255 255 / 70%), rgb(224 235 255 / 45%));
+        background: linear-gradient(180deg, #f3f8ff, #d6e7ff);
         color: var(--campaign-text);
         box-shadow: 0 16px 40px rgb(37 95 228 / 10%);
-        backdrop-filter: blur(16px);
         scroll-margin-top: 16px;
 
         [hidden] {
@@ -176,13 +176,7 @@
         .campaign-tabs__stats [data-campaign-enter]:nth-child(n + 3) { --campaign-enter-index: 4; }
 
         &:has([data-campaign-tab='tickets'][aria-selected='true']):has(.campaign-tabs__orders-viewport:not([hidden])) {
-            isolation: isolate;
             padding-bottom: 0;
-            backdrop-filter: none;
-
-            .campaign-tabs__panel--tickets {
-                margin-bottom: -2px;
-            }
         }
 
         &__panel--overview {
@@ -511,7 +505,7 @@
             left: -15px;
             width: 209px;
             height: 252px;
-            background: url('/img/lng26/ticket-empty-arrows.webp') center / contain no-repeat;
+            background: url('/img/ny2027/ticket-empty-arrows.webp') center / contain no-repeat;
             opacity: .18;
         }
 
@@ -556,8 +550,9 @@
             top: 14px;
             left: 129px;
             width: 64px;
-            height: auto;
             animation: lng26-ticket-twinkle 1.8s ease-in-out infinite;
+
+            img { width: 100%; height: auto; }
         }
 
         &__panel--tickets:has(.campaign-tabs__orders-viewport:not([hidden])) {
@@ -781,13 +776,10 @@
             --campaign-label-size: 12px;
             padding: 12px;
             border-radius: 24px;
+            background: linear-gradient(180deg, #fafcfe, #eaf1fd);
 
             &:has([data-campaign-tab='tickets'][aria-selected='true']):has(.campaign-tabs__orders-viewport:not([hidden])) {
                 padding-bottom: 12px;
-
-                .campaign-tabs__panel--tickets {
-                    margin-bottom: 0;
-                }
             }
 
             &__header {
@@ -980,8 +972,9 @@
             &__ticket-arrows {
                 top: 0;
                 left: 50px;
-                width: 122px;
+                width: 123px;
                 height: 148px;
+                background-image: url('/img/ny2027/ticket-empty-arrows-mobile.webp');
             }
 
             &__ticket-shadow {
@@ -1008,9 +1001,8 @@
             }
 
             &__ticket-snow {
-                top: 11px;
-                left: 135px;
-                width: 45px;
+                top: 6px;
+                left: 130px;
             }
 
             &__panel--tickets:has(.campaign-tabs__orders-viewport:not([hidden]))::after {

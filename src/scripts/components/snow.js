@@ -1,9 +1,18 @@
 import { compactLayoutMedia } from '@data/site';
 
 const STORAGE_KEY = 'lng26-snow';
-const MODES = ['storm', 'classic', 'fun', 'off'];
+// Match the desktop mode palettes using the snowflakes published in the UI Kit.
+const SNOW_SPRITES = {
+    storm: ['storm-01', 'storm-02', 'storm-03', 'storm-04', 'storm-05', 'storm-06', 'storm-09', 'storm-10', 'storm-11', 'storm-12', 'storm-13'],
+    classic: ['classic-01', 'classic-02', 'classic-03', 'classic-04', 'classic-05', 'classic-06', 'classic-07', 'classic-08'],
+    fun: ['arrows', 'pair', 'up', 'burst'],
+    off: [],
+};
+const MODES = Object.keys(SNOW_SPRITES);
 const CELL = 2;
 const FRAME = 1000 / 60;
+const MAX_CANVAS_PIXELS = 4_000_000;
+const MAX_SNOW_DPR = 1.5;
 const FADE = 400;
 const MELT = 500;
 const CAP_BOTTOM_THICKNESS = 3;
@@ -29,22 +38,30 @@ const SNOW_SPRITE_SCALE = (40 + 2 * 28) / 40;
 const random = (min, max) => min + Math.random() * (max - min);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-function loadSprite(assetBase, name, opacity) {
+function loadImage(src) {
     return new Promise((resolve) => {
         const image = new Image();
-        image.onload = () => resolve({ image, opacity });
+        image.onload = () => resolve(image);
         image.onerror = () => resolve(null);
-        image.src = `${assetBase}snow-${name}.png`;
+        image.src = src;
     });
 }
 
 async function loadSprites(assetBase, mode) {
-    const names = mode === 'fun'
-        ? ['arrows', 'pair', 'up', 'cross', 'burst']
-        : Array.from({ length: mode === 'storm' ? 13 : 8 }, (_, index) => `${mode}-${String(index + 1).padStart(2, '0')}`);
-    const subtleStormSprites = { 'storm-06': 0.45, 'storm-07': 0.25, 'storm-08': 0.1 };
-    const sprites = await Promise.all(names.map((name) => loadSprite(assetBase, name, subtleStormSprites[name] ?? 1)));
-    return sprites.filter(Boolean);
+    const names = SNOW_SPRITES[mode];
+    const [sheet, ...images] = await Promise.all([
+        loadImage(`${assetBase}snow-${mode}-soft.webp`),
+        ...names.map((name) => loadImage(`${assetBase}snow-${name}.png`)),
+    ]);
+    // The pre-blurred sheet has one square cell per sprite, in palette order.
+    const cell = sheet?.naturalHeight ?? 0;
+    const hasSoftSprites = cell > 0 && sheet.naturalWidth === cell * names.length;
+    return images.flatMap((image, index) => {
+        if (!image) return [];
+        const regular = { image, x: 0, size: image.naturalWidth };
+        const small = hasSoftSprites ? { image: sheet, x: index * cell, size: cell } : regular;
+        return [{ regular, small, opacity: names[index] === 'storm-06' ? 0.45 : 1 }];
+    });
 }
 
 function loadCapArtwork(assetBase) {
@@ -175,9 +192,9 @@ function createSnow(root, reducedMotion, mobile) {
     const layer = root.querySelector('[data-snow-layer]');
     if (!layer) return;
     const surface = layer.parentElement;
-    const canvases = [...layer.querySelectorAll('canvas')];
-    const [back, front] = canvases.map((canvas) => canvas.getContext('2d'));
-    if (!front || !back) return;
+    const canvas = layer.querySelector('.promo-snow__front');
+    const front = canvas?.getContext('2d');
+    if (!front) return;
 
     const tiles = [...root.querySelectorAll('[data-snow-cap]')];
     const cutouts = [...root.querySelectorAll('img[data-snow-cutout]')];
@@ -246,13 +263,13 @@ function createSnow(root, reducedMotion, mobile) {
         bounds = rect;
 
         // Keep a strip of the page painted on either side of the viewport.
-        // Absolute canvases scroll with the tiles even between animation frames.
+        // The absolute canvas scrolls with the tiles even between animation frames.
         const overscan = Math.ceil(height / 4);
         const left = Math.max(0, Math.floor(-rect.left));
         const paintWidth = Math.max(1, Math.min(width, Math.ceil(rect.width - left)));
         const paintHeight = Math.max(1, Math.min(Math.ceil(rect.height), height + 2 * overscan));
         const top = clamp(Math.floor(-rect.top) - overscan, 0, Math.max(0, Math.ceil(rect.height) - paintHeight));
-        const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(12_000_000 / (paintWidth * paintHeight)));
+        const dpr = Math.min(window.devicePixelRatio || 1, MAX_SNOW_DPR, Math.sqrt(MAX_CANVAS_PIXELS / (paintWidth * paintHeight)));
         const pixelWidth = Math.max(1, Math.round(paintWidth * dpr));
         const pixelHeight = Math.max(1, Math.round(paintHeight * dpr));
         layer.style.setProperty('--snow-window-left', `${left}px`);
@@ -260,11 +277,9 @@ function createSnow(root, reducedMotion, mobile) {
         layer.style.setProperty('--snow-window-width', `${paintWidth}px`);
         layer.style.setProperty('--snow-window-height', `${paintHeight}px`);
         paint = { left: rect.left + left, top: rect.top + top, width: paintWidth, height: paintHeight, dpr };
-        if (canvases[0].width !== pixelWidth || canvases[0].height !== pixelHeight) {
-            for (const canvas of canvases) {
-                canvas.width = pixelWidth;
-                canvas.height = pixelHeight;
-            }
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+            canvas.width = pixelWidth;
+            canvas.height = pixelHeight;
         }
         viewport = {
             left: clamp(rect.left, 0, width),
@@ -272,7 +287,8 @@ function createSnow(root, reducedMotion, mobile) {
             top: clamp(rect.top, 0, height),
             bottom: clamp(rect.bottom, 0, height),
         };
-        visibleCutouts = cutouts.map((image) => ({ image, rect: image.getBoundingClientRect() }));
+        visibleCutouts = cutouts.map((image) => ({ image, rect: image.getBoundingClientRect() }))
+            .filter(({ rect: cutout }) => cutout.bottom > paint.top && cutout.top < paint.top + paint.height);
         visibleCaps = [];
         const narrow = mobile.matches;
         const capLayouts = narrow ? MOBILE_CAPS : DESKTOP_CAPS;
@@ -314,20 +330,21 @@ function createSnow(root, reducedMotion, mobile) {
     }
 
     function spawn(flake, initial) {
-        const distant = flake.back;
+        const small = flake.kind === 'small';
         const reduced = reducedMotion.matches;
         const entryY = viewport.top - height * (reduced ? 0.65 : 2.15);
+        const size = small ? random(8, 16) : mode === 'fun' ? random(14, 26) : random(18, 32);
         Object.assign(flake, {
             sprite: sprites[Math.floor(random(0, sprites.length))],
-            size: (distant ? random(8, 16) : mode === 'fun' ? random(14, 26) : random(18, 32)) * (mobile.matches ? 0.85 : 1),
+            size: size * (mobile.matches ? 0.85 : 1),
             x: random(viewport.left - 20, viewport.right + 20),
             y: initial ? random(entryY, viewport.bottom) : random(viewport.top - height * 0.8, viewport.top - 25),
-            velocity: distant ? random(0.25, 0.55) : random(0.55, 1.1),
+            velocity: small ? random(0.25, 0.55) : random(0.55, 1.1),
             sway: random(0.25, 0.7),
             phase: random(0, Math.PI * 2),
             drift: random(-0.25, 0.25),
             frequency: random(0.6, 1.4),
-            opacity: distant ? random(0.5, 0.8) : random(0.74, 0.95),
+            opacity: small ? random(0.5, 0.8) * 0.75 : random(0.85, 1),
             age: reduced ? FADE : 0,
             generation,
         });
@@ -349,8 +366,12 @@ function createSnow(root, reducedMotion, mobile) {
 
     function draw(now) {
         frame = 0;
-        if (measuring) measure();
         const reduced = reducedMotion.matches;
+        if (!reduced && !measuring && previous && now - previous < FRAME - 1) {
+            requestFrame();
+            return;
+        }
+        if (measuring) measure();
         const elapsed = reduced ? 0 : previous ? Math.min(34, now - previous) : FRAME;
         const dt = elapsed / FRAME;
         previous = now;
@@ -358,10 +379,8 @@ function createSnow(root, reducedMotion, mobile) {
         const wind = reduced ? 0 : Math.sin(time * 0.17) * 0.22 + Math.sin(time * 0.41 + 1.3) * 0.12;
         const capOpacity = meltStart === null ? 1 : Math.max(0, 1 - (now - meltStart) / MELT);
 
-        for (const context of [back, front]) {
-            context.setTransform(paint.dpr, 0, 0, paint.dpr, -paint.left * paint.dpr, -paint.top * paint.dpr);
-            context.clearRect(paint.left, paint.top, paint.width, paint.height);
-        }
+        front.setTransform(paint.dpr, 0, 0, paint.dpr, -paint.left * paint.dpr, -paint.top * paint.dpr);
+        front.clearRect(paint.left, paint.top, paint.width, paint.height);
         if (viewport.right <= viewport.left || viewport.bottom <= viewport.top) {
             previous = 0;
             if (mode === 'off') {
@@ -373,20 +392,21 @@ function createSnow(root, reducedMotion, mobile) {
             return;
         }
         if (sprites.length) {
-            const counts = mobile.matches ? [38, 28] : [80, 60];
-            for (const distant of [false, true]) {
-                const target = Math.round(counts[Number(distant)] * (reduced ? 0.3 : 1));
-                let active = flakes.filter((flake) => flake.generation === generation && flake.back === distant).length;
-                while (active < target) {
-                    const flake = { back: distant };
+            const counts = mobile.matches ? { small: 28, regular: 38 } : { small: 60, regular: 80 };
+            const active = { small: 0, regular: 0 };
+            for (const flake of flakes) {
+                if (flake.generation === generation) active[flake.kind]++;
+            }
+            for (const kind of ['small', 'regular']) {
+                const target = Math.round(counts[kind] * (reduced ? 0.3 : 1));
+                for (let count = active[kind]; count < target; count++) {
+                    const flake = { kind };
                     spawn(flake, true);
                     flakes.push(flake);
-                    active++;
                 }
             }
         }
 
-        back.save();
         front.save();
         for (const cap of visibleCaps) {
             updateProfile(cap);
@@ -400,27 +420,29 @@ function createSnow(root, reducedMotion, mobile) {
         front.restore();
         flakes = flakes.filter((flake) => {
             const current = flake.generation === generation;
+            const small = flake.kind === 'small';
             flake.age = clamp(flake.age + (current ? elapsed : -elapsed), 0, FADE);
             if (!current && flake.age === 0) return false;
             const previousY = flake.y;
             flake.y += flake.velocity * dt;
-            flake.x += (wind + flake.drift + Math.sin(time * flake.frequency + flake.phase) * flake.sway) * dt * (flake.back ? 0.45 : 1);
+            flake.x += (wind + flake.drift + Math.sin(time * flake.frequency + flake.phase) * flake.sway) * dt * (small ? 0.45 : 1);
             if (flake.x < viewport.left - 32) flake.x = viewport.right + 32;
             if (flake.x > viewport.right + 32) flake.x = viewport.left - 32;
             const aboveField = flake.y < viewport.top - height * (reduced ? 0.65 : 2.15) - 32;
             const belowField = flake.y > paint.top + paint.height + 35;
-            if (aboveField || belowField || (!reduced && current && !flake.back && land(flake, previousY))) {
+            if (aboveField || belowField || (!reduced && current && !small && land(flake, previousY))) {
                 if (current) spawn(flake, aboveField || reduced);
                 return current;
             }
-            const context = flake.back ? back : front;
             const size = flake.size * SNOW_SPRITE_SCALE;
-            context.save();
-            context.translate(flake.x, flake.y);
-            context.rotate(Math.sin((reduced ? 0 : time * 0.55) + flake.phase) * 0.35);
-            context.globalAlpha = flake.opacity * flake.sprite.opacity * flake.age / FADE;
-            context.drawImage(flake.sprite.image, -size / 2, -size / 2, size, size);
-            context.restore();
+            if (flake.y + size < paint.top || flake.y - size > paint.top + paint.height) return true;
+            front.save();
+            front.translate(flake.x, flake.y);
+            front.rotate(Math.sin((reduced ? 0 : time * 0.55) + flake.phase) * 0.35);
+            front.globalAlpha = flake.opacity * flake.sprite.opacity * flake.age / FADE;
+            const sprite = flake.sprite[flake.kind];
+            front.drawImage(sprite.image, sprite.x, 0, sprite.size, sprite.size, -size / 2, -size / 2, size, size);
+            front.restore();
             return true;
         });
         for (let i = puffs.length - 1; i >= 0; i--) {
@@ -439,7 +461,6 @@ function createSnow(root, reducedMotion, mobile) {
             front.arc(puff.x, puff.y, puff.radius, 0, Math.PI * 2);
             front.fill();
         }
-        back.restore();
         front.restore();
 
         if (meltStart !== null && capOpacity === 0) clearCaps();
@@ -491,9 +512,18 @@ function createSnow(root, reducedMotion, mobile) {
     }, { passive: true });
     document.addEventListener('scroll', invalidateLayout, { passive: true });
     window.addEventListener('resize', invalidateLayout, { passive: true });
+    mobile.addEventListener('change', () => {
+        flakes = [];
+        invalidateLayout();
+    });
     root.addEventListener('lng26:prize-layout', invalidateLayout);
     document.addEventListener('visibilitychange', () => {
         previous = 0;
+        if (document.hidden) {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            return;
+        }
         invalidateLayout();
     });
     const observer = new ResizeObserver(invalidateLayout);
