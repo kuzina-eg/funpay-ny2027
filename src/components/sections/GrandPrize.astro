@@ -32,10 +32,13 @@ const slides = t.pcs.map(([title, copy], index) => ({
 
 <section class="promo-feature promo-tile" id="grand-prize" tabindex="-1" aria-labelledby="grand-prize-heading" data-snow-cap="desktop-section" data-promo-slider>
     <div class="promo-feature__header">
-        <h2 class="promo-heading" id="grand-prize-heading">{t.mainPrize[0]} <span>{t.mainPrize[1]}</span></h2>
+        <h2 class="promo-heading" id="grand-prize-heading">
+            <span data-slide-current-title>{t.mainPrize[0]} <span class="promo-heading__accent">{t.mainPrize[1]}</span></span>
+            <span data-slide-past-title hidden>{t.pastPrizes[0]} <span class="promo-heading__accent">{t.pastPrizes[1]}</span></span>
+        </h2>
         <div class="promo-feature__navigation">
             <button type="button" class="promo-round promo-round--arrow promo-feature__prev" data-slide-step="-1" aria-label={t.previous} disabled><i class="promo-chevron promo-chevron--left" aria-hidden="true"></i></button>
-            <span class="promo-feature__count"><span data-slide-count aria-live="polite">01 / 05</span></span>
+            <span class="promo-feature__count" data-slide-count aria-live="polite">01 / {String(slides.length).padStart(2, '0')}</span>
             <button type="button" class="promo-round promo-round--arrow promo-feature__next" data-slide-step="1" aria-label={t.next}><i class="promo-chevron" aria-hidden="true"></i></button>
         </div>
     </div>
@@ -46,7 +49,15 @@ const slides = t.pcs.map(([title, copy], index) => ({
                 <article class:list={['promo-feature__slide', `promo-feature__slide--${media}`, index === 0 && 'is-active']} data-slide-item inert={index !== 0}>
                     <div class="promo-feature__summary">
                         <div class="promo-feature__tags">
-                            {tags.map((tag, tagIndex) => <span class:list={['promo-tag', index === 0 && tagIndex === 0 && 'promo-tag--fun']}>{tag}</span>)}
+                            {tags.map((tag, tagIndex) => {
+                                const highlighted = index === 0 && tagIndex === 0;
+                                return (
+                                    <span class:list={['promo-tag', highlighted && 'promo-tag--fun']}>
+                                        {highlighted && <i class="promo-icon promo-icon--gift" aria-hidden="true"></i>}
+                                        {tag}
+                                    </span>
+                                );
+                            })}
                         </div>
                         <div class="promo-feature__copy">
                             <h3>{title}</h3>
@@ -138,7 +149,10 @@ const slides = t.pcs.map(([title, copy], index) => ({
     <nav class="promo-feature__pagination" aria-label={t.mainPrize.join(' ')}>
         {t.pcs.map(([title], index) => (
             <button class="promo-feature__page" type="button" data-slide-to={index} aria-current={index === 0 ? 'true' : undefined}>
-                <span>{title}</span>
+                <span class="promo-feature__page-label">
+                    {index === 0 && <i class="promo-icon promo-icon--gift" aria-hidden="true"></i>}
+                    <span>{title}</span>
+                </span>
             </button>
         ))}
     </nav>

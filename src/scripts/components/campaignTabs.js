@@ -14,6 +14,7 @@ export default function initCampaignTabs(root, campaign) {
     const joinButtons = campaign.querySelectorAll('[data-campaign-join]');
     const joinedAction = campaign.querySelector('[data-campaign-joined]');
     const heroCount = campaign.querySelector('[data-promo-ticket-count]');
+    const heroLabel = campaign.querySelector('[data-promo-ticket-label]');
     const overviewCount = root.querySelector('[data-campaign-overview-tickets]');
     const ticketList = root.querySelector('[data-campaign-ticket-list]');
     const emptyTickets = root.querySelector('[data-campaign-empty]');
@@ -21,7 +22,9 @@ export default function initCampaignTabs(root, campaign) {
     let participant = root.hasAttribute('data-campaign-participant');
     let joining = false;
     const previewTickets = !participant && Number(new URLSearchParams(location.search).get('tickets')) === ticketTotal && ticketTotal > 0;
-    const formatter = new Intl.NumberFormat(campaign.lang || document.documentElement.lang || 'ru');
+    const locale = campaign.lang || document.documentElement.lang || 'ru';
+    const formatter = new Intl.NumberFormat(locale);
+    const pluralRules = new Intl.PluralRules(locale);
     const compact = matchMedia(compactLayoutMedia);
     const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     const easing = 'cubic-bezier(.23, 1, .32, 1)';
@@ -30,12 +33,19 @@ export default function initCampaignTabs(root, campaign) {
     let exitAnimation;
     let layoutAnimations = [];
 
+    function setCount(element, count) {
+        element.textContent = formatter.format(count);
+        if (element === heroCount && heroLabel) {
+            const label = heroLabel.dataset[pluralRules.select(count)] ?? heroLabel.dataset.other;
+            if (heroLabel.textContent !== label) heroLabel.textContent = label;
+        }
+    }
+
     function showTickets() {
         emptyTickets.hidden = true;
         ticketList.hidden = false;
-        const total = formatter.format(ticketTotal);
         for (const counter of [ticketNumber, overviewCount, heroCount]) {
-            if (counter) counter.textContent = total;
+            if (counter) setCount(counter, ticketTotal);
         }
         for (const word of ticketWords) {
             word.textContent = ` ${word.dataset.sample}`;
@@ -72,16 +82,16 @@ export default function initCampaignTabs(root, campaign) {
 
     function countTo(element, target, duration, done) {
         if (reducedMotion()) {
-            element.textContent = formatter.format(target);
+            setCount(element, target);
             done?.();
             return;
         }
         const start = performance.now();
-        element.textContent = '0';
+        setCount(element, 0);
         function tick(now) {
             const progress = Math.min(1, (now - start) / duration);
             const eased = 1 - (1 - progress) ** 3;
-            element.textContent = formatter.format(Math.round(target * eased));
+            setCount(element, Math.round(target * eased));
             if (progress === 1) done?.();
             else requestAnimationFrame(tick);
         }

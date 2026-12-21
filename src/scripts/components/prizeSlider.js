@@ -4,6 +4,8 @@ export default function initPrizeSlider(slider) {
     const items = [...slider.querySelectorAll('[data-slide-item]')];
     const pages = [...slider.querySelectorAll('[data-slide-to]')];
     const steps = [...slider.querySelectorAll('[data-slide-step]')];
+    const currentTitle = slider.querySelector('[data-slide-current-title]');
+    const pastTitle = slider.querySelector('[data-slide-past-title]');
     const counter = slider.querySelector('[data-slide-count]');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let visible = !('IntersectionObserver' in window);
@@ -20,8 +22,6 @@ export default function initPrizeSlider(slider) {
     };
     let fade;
     let fadeTimer;
-    let counterFade;
-    let outgoingCount;
 
     function syncAmbientMotion() {
         slider.toggleAttribute('data-slide-motion', visible && !document.hidden);
@@ -35,29 +35,6 @@ export default function initPrizeSlider(slider) {
     }
     document.addEventListener('visibilitychange', syncAmbientMotion);
     syncAmbientMotion();
-
-    function updateCounter() {
-        const value = `${String(index + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
-        if (counter.textContent === value) return;
-
-        counterFade?.cancel();
-        outgoingCount?.remove();
-        if (!reduced.matches) {
-            const previous = document.createElement('span');
-            previous.textContent = counter.textContent;
-            previous.setAttribute('aria-hidden', 'true');
-            counter.before(previous);
-            outgoingCount = previous;
-
-            const duration = Number.parseFloat(getComputedStyle(slider).getPropertyValue('--d-slide'));
-            const easing = getComputedStyle(slider).getPropertyValue('--ease-slide').trim();
-            const timing = { duration, easing };
-            counterFade = counter.animate([{ opacity: 0 }, { opacity: 1 }], timing);
-            const fadeOut = previous.animate([{ opacity: 1 }, { opacity: 0 }], timing);
-            fadeOut.finished.then(() => previous.remove(), () => previous.remove());
-        }
-        counter.textContent = value;
-    }
 
     function syncControls() {
         const item = items[index];
@@ -83,11 +60,14 @@ export default function initPrizeSlider(slider) {
         pages.forEach((page, pageIndex) => {
             if (pageIndex === index) page.setAttribute('aria-current', 'true');
             else page.removeAttribute('aria-current');
-            page.classList.toggle('is-seen', pageIndex < index);
         });
         for (const step of steps) step.disabled = index + Number(step.dataset.slideStep) < 0 || index + Number(step.dataset.slideStep) >= items.length;
-        updateCounter();
-        if (changed) slider.dispatchEvent(new Event('lng26:slide-change', { bubbles: true }));
+        currentTitle.hidden = index !== 0;
+        pastTitle.hidden = index === 0;
+        if (changed) {
+            counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+            slider.dispatchEvent(new Event('lng26:slide-change', { bubbles: true }));
+        }
 
         fade?.cancel();
         clearTimeout(fadeTimer);

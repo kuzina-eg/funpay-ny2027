@@ -9,6 +9,9 @@ interface Props {
 
 const { locale, participant } = Astro.props;
 const t = translations[locale];
+const ticketCount = participant ? sampleTicketCount : 0;
+const ticketForm = new Intl.PluralRules(locale).select(ticketCount);
+const ticketLabel = t.myTickets[ticketForm === 'one' || ticketForm === 'few' ? ticketForm : 'other'];
 const units = ['days', 'hours', 'minutes', 'seconds'];
 const keepTogether = (value: string) => value.replaceAll(/[ \n]/g, '\u00a0');
 const localized = locale !== 'ru';
@@ -123,14 +126,14 @@ const localizedWords = t.title.toLocaleUpperCase(locale).split(' ');
         )}
         <a class="promo-button promo-button--fun" href="#grand-prize" data-campaign-joined hidden={!participant}>{t.seePrizes}</a>
         <div class="promo-landing__pitch">
-            <p><strong>{t.intro}</strong></p>
+            <p><strong>{t.joinIntro}</strong></p>
             <p>{t.subtitle}</p>
         </div>
     </article>
 
     <article class="promo-landing__tickets promo-tile" data-snow-cap>
         <div class="promo-landing__ticket-actions">
-            <a class="promo-round promo-round--blue" href="#campaign-tabs" data-promo-tab="tickets" aria-label={t.myTickets}>
+            <a class="promo-round promo-round--blue" href="#campaign-tabs" data-promo-tab="tickets" aria-label={t.myTickets.other}>
                 <img src={promoAsset('icon-ticket.png')} alt="" width="24" height="24">
             </a>
             <a class="promo-round promo-round--glass" href="#campaign-tabs" data-promo-tab="overview" aria-label={campaignTabsCopy[locale].tabs.overview}>
@@ -138,8 +141,8 @@ const localizedWords = t.title.toLocaleUpperCase(locale).split(' ');
             </a>
         </div>
         <div class="promo-landing__ticket-number">
-            <strong data-promo-ticket-count>{participant ? sampleTicketCount : 0}</strong>
-            <span>{t.myTickets}</span>
+            <strong data-promo-ticket-count>{ticketCount}</strong>
+            <span data-promo-ticket-label data-one={t.myTickets.one} data-few={t.myTickets.few} data-other={t.myTickets.other}>{ticketLabel}</span>
         </div>
     </article>
 

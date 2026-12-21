@@ -12,7 +12,7 @@ const droplets = Array.from({ length: 10 });
 ---
 
 <section class="promo-prizes promo-tile" id="prizes" data-snow-cap="desktop-section">
-    <h2 class="promo-heading">{t.extraPrizes[0]} <span>{t.extraPrizes[1]}</span></h2>
+    <h2 class="promo-heading">{t.extraPrizes[0]} <span class="promo-heading__accent">{t.extraPrizes[1]}</span> {t.extraPrizes[2]}</h2>
     <div class="promo-prizes__grid" data-prize-grid>
         {prizeAssets.map(({ key, count }, index) => (
             <button type="button" class="promo-prize-card" data-open-prize={index} data-prize-card data-prize-thaw="frozen" data-snow-cap="prize">

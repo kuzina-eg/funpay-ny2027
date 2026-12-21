@@ -8,11 +8,13 @@ interface CampaignCopy {
     date: string;
     enter: string;
     intro: string;
+    joinIntro: string;
     subtitle: string;
     mainPrize: [string, string];
-    extraPrizes: [string, string];
+    pastPrizes: [string, string];
+    extraPrizes: [string, string, string];
     seePrizes: string;
-    myTickets: string;
+    myTickets: { one: string; few: string; other: string };
     countdown: string;
     time: [string, string, string, string];
     wait: string;
@@ -46,16 +48,18 @@ export const translations: Record<Locale, CampaignCopy> = {
         date: '15 декабря — 15 января',
         enter: 'Участвовать',
         intro: 'Покупай и продавай на FunPay,\nлутай билеты и участвуй в розыгрыше',
+        joinIntro: 'Нажми на\u00a0кнопку, покупай\u00a0и\u00a0продавай на\u00a0FunPay, лутай\u00a0билеты и\u00a0жди итогов 16\u00a0января',
         subtitle: 'Главный приз — ПК со встроенной PS5',
         mainPrize: ['Главный', 'приз'],
-        extraPrizes: ['Ещё', '182 приза'],
+        pastPrizes: ['Прошлые', 'призы'],
+        extraPrizes: ['Ещё', '182\u00a0приза', 'этой\u00a0Лутереи'],
         seePrizes: 'Смотреть призы',
-        myTickets: 'моих билетов',
+        myTickets: { one: 'мой билет', few: 'моих билета', other: 'моих билетов' },
         countdown: 'До конца акции осталось',
         time: ['дней', 'часов', 'минут', 'секунд'],
         wait: 'Угадывайте снежинки-отсылки,\nпока ждёте',
         contest: 'Можно выиграть',
-        gifted: 'Подарили',
+        gifted: 'Уже подарили',
         prizeEvents: ['Робуксфест', 'Зимняя Лутерея', 'Первая Лутерея'],
         pcLight: 'Подсветка ПК',
         pcSpecs: ['RTX 5090\nGAMEROCK', 'AMD RYZEN 9\n9950X3D2', '96 GB DDR5', 'ВСТРОЕННАЯ PS5'],
@@ -99,11 +103,13 @@ export const translations: Record<Locale, CampaignCopy> = {
         date: '15 December – 15 January',
         enter: 'Join the raffle',
         intro: 'Buy and sell on FunPay, loot tickets and enter the raffle',
+        joinIntro: 'Click the\u00a0button, buy\u00a0and\u00a0sell on\u00a0FunPay, collect\u00a0tickets and\u00a0wait for\u00a0the\u00a0results on\u00a016\u00a0January',
         subtitle: 'Grand prize — a PC with a built-in PS5',
         mainPrize: ['Grand', 'prize'],
-        extraPrizes: ['Plus', '182 prizes'],
+        pastPrizes: ['Past', 'prizes'],
+        extraPrizes: ['Plus', '182\u00a0prizes', 'in\u00a0this\u00a0Lootery'],
         seePrizes: 'See prizes',
-        myTickets: 'my tickets',
+        myTickets: { one: 'my ticket', few: 'my tickets', other: 'my tickets' },
         countdown: 'The promotion ends in',
         time: ['days', 'hours', 'minutes', 'seconds'],
         wait: 'Spot the references in the snowflakes\nwhile you wait',
@@ -152,16 +158,18 @@ export const translations: Record<Locale, CampaignCopy> = {
         date: '15 грудня — 15 січня',
         enter: 'Взяти участь',
         intro: 'Купуй і продавай на FunPay, збирай квитки та бери участь у розіграші',
+        joinIntro: 'Натисни кнопку, купуй\u00a0і\u00a0продавай на\u00a0FunPay, збирай\u00a0квитки й\u00a0чекай на\u00a0результати 16\u00a0січня',
         subtitle: 'Головний приз — ПК із вбудованою PS5',
         mainPrize: ['Головний', 'приз'],
-        extraPrizes: ['Ще', '182 призи'],
+        pastPrizes: ['Минулі', 'призи'],
+        extraPrizes: ['Ще', '182\u00a0призи', 'цієї\u00a0Лутереї'],
         seePrizes: 'Дивитися призи',
-        myTickets: 'моїх квитків',
+        myTickets: { one: 'мій квиток', few: 'мої квитки', other: 'моїх квитків' },
         countdown: 'До кінця акції залишилося',
         time: ['днів', 'годин', 'хвилин', 'секунд'],
         wait: 'Вгадуйте відсилки у сніжинках,\nпоки чекаєте',
         contest: 'Можна виграти',
-        gifted: 'Подарували',
+        gifted: 'Уже подарували',
         prizeEvents: ['Робуксфест', 'Зимова Лутерея', 'Перша Лутерея'],
         pcLight: 'Підсвічування ПК',
         pcSpecs: ['RTX 5090\nGAMEROCK', 'AMD RYZEN 9\n9950X3D2', '96 GB DDR5', 'ВБУДОВАНА PS5'],

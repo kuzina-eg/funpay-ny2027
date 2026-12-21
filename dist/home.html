@@ -436,8 +436,8 @@
                             <div class="promo-landing__pitch">
                                 <p>
                                     <strong
-                                        >Покупай и продавай на FunPay, лутай билеты и участвуй в
-                                        розыгрыше</strong
+                                        >Нажми на&nbsp;кнопку, покупай&nbsp;и&nbsp;продавай на&nbsp;FunPay, лутай&nbsp;билеты и&nbsp;жди
+                                        итогов 16&nbsp;января</strong
                                     >
                                 </p>
                                 <p>Главный приз — ПК со встроенной PS5</p>
@@ -465,7 +465,13 @@
                             </div>
                             <div class="promo-landing__ticket-number">
                                 <strong data-promo-ticket-count>0</strong>
-                                <span>моих билетов</span>
+                                <span
+                                    data-promo-ticket-label
+                                    data-one="мой билет"
+                                    data-few="моих билета"
+                                    data-other="моих билетов"
+                                    >моих билетов</span
+                                >
                             </div>
                         </article>
 
@@ -505,7 +511,14 @@
                         data-promo-slider
                     >
                         <div class="promo-feature__header">
-                            <h2 class="promo-heading" id="grand-prize-heading">Главный <span>приз</span></h2>
+                            <h2 class="promo-heading" id="grand-prize-heading">
+                                <span data-slide-current-title
+                                    >Главный <span class="promo-heading__accent">приз</span></span
+                                >
+                                <span data-slide-past-title hidden
+                                    >Прошлые <span class="promo-heading__accent">призы</span></span
+                                >
+                            </h2>
                             <div class="promo-feature__navigation">
                                 <button
                                     type="button"
@@ -516,8 +529,8 @@
                                 >
                                     <i class="promo-chevron promo-chevron--left" aria-hidden="true"></i>
                                 </button>
-                                <span class="promo-feature__count"
-                                    ><span data-slide-count aria-live="polite">01 / 05</span></span
+                                <span class="promo-feature__count" data-slide-count aria-live="polite"
+                                    >01 / 05</span
                                 >
                                 <button
                                     type="button"
@@ -542,9 +555,11 @@
                                 >
                                     <div class="promo-feature__summary">
                                         <div class="promo-feature__tags">
-                                            <span class="promo-tag promo-tag--fun">Можно выиграть</span
-                                            ><span class="promo-tag">2026</span
-                                            ><span class="promo-tag">GTA VI</span>
+                                            <span class="promo-tag promo-tag--fun">
+                                                <i class="promo-icon promo-icon--gift" aria-hidden="true"></i>
+                                                Можно выиграть </span
+                                            ><span class="promo-tag"> 2026 </span
+                                            ><span class="promo-tag"> GTA VI </span>
                                         </div>
                                         <div class="promo-feature__copy">
                                             <h3>PS5-GTA6-WTF-PC</h3>
@@ -768,9 +783,9 @@
                                 >
                                     <div class="promo-feature__summary">
                                         <div class="promo-feature__tags">
-                                            <span class="promo-tag">Подарили</span
-                                            ><span class="promo-tag">2026</span
-                                            ><span class="promo-tag">Disco Elysium</span>
+                                            <span class="promo-tag"> Уже подарили </span
+                                            ><span class="promo-tag"> 2026 </span
+                                            ><span class="promo-tag"> Disco Elysium </span>
                                         </div>
                                         <div class="promo-feature__copy">
                                             <h3>Разноплановая личность</h3>
@@ -955,9 +970,9 @@
                                 >
                                     <div class="promo-feature__summary">
                                         <div class="promo-feature__tags">
-                                            <span class="promo-tag">Подарили</span
-                                            ><span class="promo-tag">Робуксфест</span
-                                            ><span class="promo-tag">Roblox</span>
+                                            <span class="promo-tag"> Уже подарили </span
+                                            ><span class="promo-tag"> Робуксфест </span
+                                            ><span class="promo-tag"> Roblox </span>
                                         </div>
                                         <div class="promo-feature__copy">
                                             <h3>Системный блокс</h3>
@@ -1153,9 +1168,9 @@
                                 >
                                     <div class="promo-feature__summary">
                                         <div class="promo-feature__tags">
-                                            <span class="promo-tag">Подарили</span
-                                            ><span class="promo-tag">Зимняя Лутерея</span
-                                            ><span class="promo-tag">WoW</span>
+                                            <span class="promo-tag"> Уже подарили </span
+                                            ><span class="promo-tag"> Зимняя Лутерея </span
+                                            ><span class="promo-tag"> WoW </span>
                                         </div>
                                         <div class="promo-feature__copy">
                                             <h3>Изумрудный сон</h3>
@@ -1354,9 +1369,9 @@
                                 >
                                     <div class="promo-feature__summary">
                                         <div class="promo-feature__tags">
-                                            <span class="promo-tag">Подарили</span
-                                            ><span class="promo-tag">Первая Лутерея</span
-                                            ><span class="promo-tag">POE</span>
+                                            <span class="promo-tag"> Уже подарили </span
+                                            ><span class="promo-tag"> Первая Лутерея </span
+                                            ><span class="promo-tag"> POE </span>
                                         </div>
                                         <div class="promo-feature__copy">
                                             <h3>Хранилище сфер</h3>
@@ -1544,20 +1559,33 @@
                                 data-slide-to="0"
                                 aria-current="true"
                             >
-                                <span>PS5-GTA6-WTF-PC</span></button
+                                <span class="promo-feature__page-label">
+                                    <i class="promo-icon promo-icon--gift" aria-hidden="true"></i>
+                                    <span>PS5-GTA6-WTF-PC</span>
+                                </span></button
                             ><button class="promo-feature__page" type="button" data-slide-to="1">
-                                <span>Разноплановая личность</span></button
+                                <span class="promo-feature__page-label">
+                                    <span>Разноплановая личность</span>
+                                </span></button
                             ><button class="promo-feature__page" type="button" data-slide-to="2">
-                                <span>Системный блокс</span></button
+                                <span class="promo-feature__page-label">
+                                    <span>Системный блокс</span>
+                                </span></button
                             ><button class="promo-feature__page" type="button" data-slide-to="3">
-                                <span>Изумрудный сон</span></button
+                                <span class="promo-feature__page-label">
+                                    <span>Изумрудный сон</span>
+                                </span></button
                             ><button class="promo-feature__page" type="button" data-slide-to="4">
-                                <span>Хранилище сфер</span>
+                                <span class="promo-feature__page-label">
+                                    <span>Хранилище сфер</span>
+                                </span>
                             </button>
                         </nav>
                     </section>
                     <section class="promo-prizes promo-tile" id="prizes" data-snow-cap="desktop-section">
-                        <h2 class="promo-heading">Ещё <span>182 приза</span></h2>
+                        <h2 class="promo-heading">
+                            Ещё <span class="promo-heading__accent">182&nbsp;приза</span> этой&nbsp;Лутереи
+                        </h2>
                         <div class="promo-prizes__grid" data-prize-grid>
                             <button
                                 type="button"
