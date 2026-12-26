@@ -1,0 +1,49 @@
+---
+import { promoAsset } from '@data/site';
+import { drawProgress, prizes, sampleWinners, type Result } from '@data/results';
+
+interface Props {
+    stage: 'live' | 'after';
+    wins: Result['wins'];
+}
+
+const { stage, wins } = Astro.props;
+---
+<section class="winners" data-snow-cap="results-winners" aria-labelledby="winners-title">
+    <div class="winners__head">
+        <h2 id="winners-title">Победители</h2>
+        <span>{drawProgress[stage]}</span>
+    </div>
+    {prizes.map(({ key, name, count, pending }) => {
+        const waiting = pending && stage === 'live';
+        const ticket = wins[key];
+        const counter = count + (count === 1 ? ' победитель' : count === 3 ? ' победителя' : ' победителей');
+        const status = waiting ? 'Ещё не разыгран' : ticket ? 'Твой билет № ' + ticket : counter;
+        const Tag = waiting ? 'div' : 'details';
+        const Header = waiting ? 'div' : 'summary';
+        return (
+            <Tag class:list={['winners__row', { 'winners__row--pending': waiting, 'winners__row--own': ticket }]}
+                id={ticket ? 'prize-' + key : undefined} name={waiting ? undefined : 'draw'}>
+                <Header class="winners__header">
+                    <img src={promoAsset('results/thumb-' + key + '.webp')} alt="" width="52" height="52" loading="lazy">
+                    <span class="winners__name">{name}</span>
+                    <span class="winners__status">{status}</span>
+                    {!waiting && <span class="promo-round" aria-hidden="true"></span>}
+                </Header>
+                {!waiting && (
+                    <div class:list={['winners__panel', { 'winners__panel--scroll': count >= 50 }]}>
+                        <ul aria-label={name} tabindex={count >= 50 ? 0 : undefined}>
+                            {sampleWinners(count, ticket).map(({ name: nick, number, own }) => (
+                                <li class:list={{ 'winners__player--own': own }}>
+                                    <span class="winners__avatar" aria-hidden="true">{nick[0].toUpperCase()}</span>
+                                    <span class="winners__nick" title={nick}>{nick}</span>
+                                    <span class="winners__number">{own ? 'Твой билет' : 'Билет'} № {number}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+            </Tag>
+        );
+    })}
+</section>

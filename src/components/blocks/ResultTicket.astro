@@ -1,0 +1,20 @@
+---
+interface Props { count: number }
+const { count } = Astro.props;
+const plural = new Intl.PluralRules('ru').select(count);
+const label = plural === 'one' ? 'выигрыш' : plural === 'few' ? 'выигрыша' : 'выигрышей';
+---
+<svg class="result-art__ticket" viewBox="0 0 277 132" fill="currentColor">
+    <path fill="var(--c-accent)" d="M24 0H181a10 10 0 0 0 20 0H253a24 24 0 0 1 24 24v84a24 24 0 0 1-24 24h-52a10 10 0 0 0-20 0H24a24 24 0 0 1-24-24V24A24 24 0 0 1 24 0Z" />
+    <path d="M191 12v108" stroke="white" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 4" />
+    <text x="12" y="23" font-size="12">Билет</text>
+    <g font-size="22" font-weight="500">
+        <text x="12" y="58">Главная</text>
+        <text x="12" y="86">Лутерея Года</text>
+    </g>
+    <path d="M12 112h95" stroke="currentColor" stroke-width="18" stroke-dasharray="1 2 2 2 1 2 3 2" />
+    <g text-anchor="middle">
+        <text x="235" y="77" font-size="58" font-weight="500" letter-spacing="-1">{count}</text>
+        <text x="235" y="99" font-size="12">{label}</text>
+    </g>
+</svg>

@@ -1,0 +1,13 @@
+---
+import { promoAsset } from '@data/site';
+
+interface Props {
+    palette?: 'results';
+}
+
+const { palette } = Astro.props;
+---
+<div class="promo-snow" data-snow-layer data-snow-palette={palette} data-snow-assets={promoAsset('')} aria-hidden="true" hidden>
+    <canvas class="promo-snow__back"></canvas>
+    <canvas class="promo-snow__front"></canvas>
+</div>

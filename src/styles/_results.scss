@@ -1,0 +1,979 @@
+// Coordinates relative to the area below the heading in the Figma Win frame.
+@mixin layer($x, $y, $width, $height) {
+    left: calc($x * var(--art-unit));
+    top: calc($y * var(--art-unit));
+    width: calc($width * var(--art-unit));
+    height: calc($height * var(--art-unit));
+}
+
+.funpay-ny2027 .result-art {
+    --art-unit: calc(100cqw / 640);
+
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+    margin: auto;
+    pointer-events: none;
+
+    &--1 > img:nth-of-type(n + 2),
+    &--2 > img:nth-of-type(n + 3),
+    &--3 > img:nth-of-type(n + 4) { display: none; }
+
+    &::before, &__ticket, &__prize { position: absolute; }
+    &::before {
+        content: '';
+        border-radius: 50%;
+        background: rgb(140 217 255 / 60%);
+        filter: blur(28px);
+    }
+
+    &__ticket {
+        transform-origin: top left;
+        rotate: 6deg;
+        filter: drop-shadow(0 9px 10px rgb(26 51 153 / 35%));
+    }
+
+    &__prize {
+        object-fit: contain;
+        filter: drop-shadow(0 11px 10px rgb(5 20 89 / 40%));
+
+        // Compensate for transparent padding in the catalogue image.
+        &[data-prize='switch'] { object-fit: cover; scale: 1.1; translate: 0 -4%; }
+        &[data-prize='steam'] { object-fit: cover; }
+        &--1 { z-index: 1; }
+        &--2 { rotate: 6deg; }
+        &--3 { z-index: 2; rotate: -8deg; }
+    }
+
+    &--0 {
+        aspect-ratio: 640 / 266;
+        &::before { @include layer(49, 53, 472, 170); filter: blur(20px); }
+        .result-art__ticket {
+            @include layer(157, 24, 322, 154);
+            rotate: 8deg;
+            filter: drop-shadow(0 14px 16px rgb(26 51 153 / 35%));
+        }
+    }
+
+    &--1 {
+        aspect-ratio: 640 / 222;
+        &::before { @include layer(48, 21, 472, 170); filter: blur(20px); }
+        .result-art__ticket { @include layer(284, 39, 248, 118); rotate: 8deg; }
+        .result-art__prize { @include layer(57, 21, 240, 155); object-fit: contain; filter: none; }
+    }
+
+    &--2 {
+        aspect-ratio: 640 / 265;
+        &::before { @include layer(84, 129, 442, 121); }
+        .result-art__ticket { @include layer(357, 34, 202, 96); }
+        .result-art__prize--1 { @include layer(175, 93, 287, 174); }
+        .result-art__prize--2 { @include layer(89, 45, 225, 125); }
+    }
+
+    &--3 {
+        aspect-ratio: 640 / 296;
+        &::before { @include layer(61, 160, 442, 121); }
+        .result-art__ticket { @include layer(355, 48, 202, 96); }
+        .result-art__prize--1 { @include layer(163, 106, 287, 174); }
+        .result-art__prize--2 { @include layer(77, 58, 225, 125); }
+        .result-art__prize--3 { @include layer(406, 168, 146, 91); }
+    }
+
+    @media (width < 992px) {
+        --art-unit: calc(100cqw / 352);
+        max-width: 352px;
+        aspect-ratio: 352 / 186;
+        &::before { filter: blur(20px); }
+        &__ticket { z-index: 1; filter: drop-shadow(0 7px 8px rgb(26 51 153 / 35%)); }
+        &__prize { filter: drop-shadow(0 8px 7px rgb(5 20 89 / 40%)); }
+
+        &--0 {
+            aspect-ratio: 352 / 132;
+            &::before { @include layer(38, 56, 240, 120); }
+            .result-art__ticket {
+                @include layer(97, 12, 162, 77);
+                filter: drop-shadow(0 7px 8px rgb(26 51 153 / 35%));
+            }
+        }
+
+        &--1 {
+            &::before { @include layer(38, 56, 240, 120); }
+            .result-art__ticket { @include layer(149, 61, 162, 77); z-index: 2; }
+            .result-art__prize { @include layer(33, 4, 170, 110); }
+        }
+
+        &--2 {
+            &::before { @include layer(-2, 88, 330, 90); }
+            .result-art__ticket { @include layer(151, 22, 151, 72); }
+            .result-art__prize--1 { @include layer(86, 74, 165, 100); }
+            .result-art__prize--2 { @include layer(30, 38, 129, 72); }
+        }
+
+        &--3 {
+            &::before { @include layer(-13, 88, 330, 90); }
+            .result-art__ticket { @include layer(152, 27, 151, 72); }
+            .result-art__prize--1 { @include layer(68, 65, 165, 100); }
+            .result-art__prize--2 { @include layer(31, 33, 129, 72); }
+            .result-art__prize--3 { @include layer(208, 101, 84, 53); }
+        }
+    }
+}
+
+// Figma · Hero Ticket / Ticket (glass): 2.5px inside, rounded to whole CSS pixels.
+$ticket-stroke: 3px;
+
+// Keep the 1px antialiasing ramp relative to the notch, even on wide tickets.
+@function ticket-cutout($at, $rx, $ry: $rx) {
+    @return radial-gradient(ellipse $rx $ry at $at, transparent ($rx - 1px), black $rx);
+}
+
+@function ticket-rim($at, $rx, $ry: $rx) {
+    $outer-x: $rx + $ticket-stroke;
+    $outer-y: $ry + $ticket-stroke;
+    @return radial-gradient(ellipse $outer-x $outer-y at $at, white ($outer-x - 1px), transparent $outer-x);
+}
+
+// Both stops gain 25 percentage points of opacity in the highlighted row.
+@property --lng26-row-highlight {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+}
+
+.funpay-ny2027 .results {
+    --promo-background-image: url('/img/ny2027/results/bg.webp');
+    --promo-background-fill: #cce3f7;
+    --results-blue: #578fff 25%, #2159de 75%;
+    --results-glass: linear-gradient(rgb(255 255 255 / 95%), rgb(224 235 255 / 70%));
+    --results-shadow: 0 16px 40px rgb(37 95 228 / 10%);
+    --results-width: min(1300px, 100% - 40px);
+
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+
+    .promo-snow__front { filter: brightness(1.13) saturate(1.12); }
+
+    &__content {
+        width: var(--results-width);
+        margin: auto;
+        padding-bottom: 32px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 40px;
+        container-type: inline-size;
+    }
+
+    h2 {
+        font-size: clamp(32px, 3.24cqw, 42px);
+        line-height: 44px;
+        text-transform: uppercase;
+        letter-spacing: -1px;
+    }
+
+    a { text-decoration: none; }
+    .promo-button { min-height: 57px; white-space: nowrap; }
+    .promo-button--glass { background: var(--results-glass); }
+    .promo-button--primary {
+        background: linear-gradient(rgb(255 255 255 / 28%), transparent 45%),
+            url('/img/ny2027/frost-hoar.webp') center / cover, linear-gradient(#5c8fff, #255fe4);
+        background-blend-mode: normal, soft-light, normal;
+    }
+
+    .result-ticket {
+        position: relative;
+        padding: 66px 0 56px;
+
+        &__date {
+            display: flex;
+            justify-content: center;
+            padding-right: 40px;
+            margin-bottom: 46px;
+
+            span {
+                border-radius: 6px;
+                background: var(--c-ice-100);
+                color: #000;
+                font-size: 16px;
+                line-height: 19px;
+                font-weight: 600;
+                padding: 12px 8px 13px;
+            }
+        }
+
+        &__paper {
+            display: grid;
+            grid-template-columns: 9fr 4fr;
+            position: relative;
+            filter: drop-shadow(0 16px 20px rgb(37 95 228 / 10%));
+        }
+
+        // Cut the backgrounds only, so the PC can overlap both halves.
+        &__paper::before, &__stub::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            mask-composite: intersect;
+        }
+
+        &__paper::before {
+            grid-area: 1 / 1 / 2 / 2;
+            border: $ticket-stroke solid white;
+            border-right: 0;
+            border-radius: 40px 0 0 40px;
+            background:
+                ticket-rim(0 50%, 18px),
+                ticket-rim(100% 0, 34px),
+                ticket-rim(100% 100%, 34px),
+                repeating-linear-gradient(#3068ed 0 5px, transparent 5px 14px) right center / 2px 90% no-repeat,
+                radial-gradient(ellipse 210px 175px at 80% 65%, var(--c-sky) 30%, transparent),
+                linear-gradient(rgb(255 255 255 / 85%), rgb(217 230 255 / 62%));
+            background-origin: border-box;
+            mask-image:
+                ticket-cutout(0 50%, 18px),
+                ticket-cutout(100% 0, 34px),
+                ticket-cutout(100% 100%, 34px);
+        }
+
+        &__main {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 161px 0 58px 4.08cqw;
+            min-height: 640px;
+
+            h1 {
+                font-size: 6.923cqw;
+                line-height: 96px;
+                letter-spacing: -2px;
+                text-transform: uppercase;
+            }
+
+            p {
+                font-size: clamp(16px, 1.4cqw, 18px);
+                line-height: 25px;
+                margin-top: 12px;
+                span { display: block; }
+                max-width: 46cqw;
+            }
+        }
+
+        &__pc {
+            position: absolute;
+            left: 50.77%;
+            bottom: 67px;
+            width: 22.615%;
+            height: auto;
+        }
+
+        &__actions {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-top: auto;
+        }
+
+        &__count {
+            color: var(--c-muted);
+            font-size: 14px;
+            line-height: 20px;
+
+            strong {
+                display: block;
+                color: var(--c-text);
+                font-size: 22px;
+                font-weight: 500;
+                line-height: 28px;
+            }
+        }
+
+        &__stub {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 50px;
+            color: rgb(255 255 255 / 80%);
+            text-align: center;
+
+            &::before {
+                border-radius: 0 40px 40px 0;
+                background: url('/img/ny2027/frost-hoar.webp') center / cover, linear-gradient(155deg, #487fff, #2159de);
+                background-blend-mode: soft-light;
+                mask-image:
+                    ticket-cutout(0 0, 34px),
+                    ticket-cutout(0 100%, 34px),
+                    ticket-cutout(100% 50%, 18px);
+            }
+
+            &::after {
+                position: absolute;
+                bottom: 40px;
+                width: 75%;
+                height: 40px;
+                background: url('/img/ny2027/results/barcode.webp') center / 100% 100% no-repeat;
+                content: '';
+            }
+
+            .promo-button { margin-top: 40px; min-height: 58px; }
+        }
+
+        &__status {
+            text-transform: uppercase;
+            opacity: .85;
+            font-weight: 600;
+            font-size: 14px;
+            line-height: 17px;
+        }
+
+        &__timer {
+            margin: 40px 0 0 7px;
+            display: grid;
+            gap: 8px;
+            text-align: left;
+            font-size: 16px;
+            line-height: 22px;
+            color: rgb(255 255 255 / 64%);
+
+            div {
+                display: grid;
+                grid-template-columns: 77px 62px;
+                align-items: baseline;
+                gap: 8px;
+            }
+
+            span {
+                color: rgb(255 255 255 / 80%);
+                font-size: 58px;
+                line-height: 58px;
+                font-weight: 500;
+                letter-spacing: -1px;
+                text-align: right;
+            }
+        }
+
+        &__live {
+            margin-top: 72px;
+            text-transform: uppercase;
+            color: #fff;
+            font-size: 26px;
+            font-weight: 500;
+            line-height: 31px;
+            letter-spacing: -.02em;
+
+            span {
+                width: fit-content;
+                margin: 0 auto 20px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px 14px;
+                border-radius: 100px;
+                background: rgb(255 255 255 / 15%);
+                font-weight: 600;
+                font-size: 14px;
+                line-height: 17px;
+                letter-spacing: normal;
+
+                &::before {
+                    content: '';
+                    background: #ff4056;
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 50%;
+                }
+            }
+        }
+    }
+
+    &--lost .result-ticket { padding-bottom: 42px; }
+    &--multiple .result-ticket { padding-bottom: 104px; }
+    &--guest .result-ticket__main { padding-top: 165px; }
+
+    .result-card {
+        display: grid;
+        grid-template-columns: 49.35% minmax(0, 1fr);
+        border-radius: 32px;
+        overflow: hidden;
+        box-shadow: var(--results-shadow);
+        position: relative;
+
+        &::after {
+            position: absolute;
+            inset: 0;
+            border: var(--promo-border);
+            border-radius: inherit;
+            content: '';
+            pointer-events: none;
+        }
+
+        &__scene {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding-top: 34px;
+            background: linear-gradient(151deg, var(--results-blue));
+            color: rgb(255 255 255 / 80%);
+
+            h2 { margin-inline: 34px 32px; }
+        }
+
+        &__info {
+            padding: 34px 34px 34px 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 29px;
+            background: linear-gradient(rgb(255 255 255 / 85%), rgb(224 235 255 / 60%));
+            font-weight: 500;
+            font-size: 22px;
+            line-height: 28px;
+            letter-spacing: normal;
+
+            p {
+                border-top: 1px solid rgb(149 156 170 / 20%);
+                padding-top: 12px;
+                font-weight: 600;
+                font-size: 16px;
+                line-height: 22px;
+                letter-spacing: normal;
+            }
+            p + p { margin-top: 12px; }
+            span {
+                display: block;
+                margin-top: 2px;
+                font-size: 14px;
+                font-weight: 400;
+                color: var(--c-muted);
+                line-height: 20px;
+            }
+            a { letter-spacing: normal; }
+        }
+
+        &__label {
+            color: var(--c-accent);
+            text-transform: uppercase;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: normal;
+            line-height: 17px;
+            margin-bottom: 8px;
+        }
+
+        &__prizes {
+            list-style: none;
+            padding: 0 0 20px;
+            text-transform: uppercase;
+            font-size: 26px;
+            line-height: 31px;
+            letter-spacing: -.019em;
+        }
+
+        &__links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        &--empty { min-height: 345px; }
+    }
+
+    &--multiple .result-card__info { gap: 31px; }
+
+    .results-video, .winners {
+        margin-inline: 2px;
+        position: relative;
+        border-radius: 32px;
+    }
+
+    .results-video {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 32px 40px;
+        color: rgb(255 255 255 / 80%);
+        background: linear-gradient(174deg, var(--results-blue));
+
+        p { margin-top: 8px; font-size: 18px; line-height: 25px; opacity: .85; }
+        .promo-button { gap: 8px; min-height: 60px; }
+    }
+
+    .winners {
+        padding: 34px 33px 33px 34px;
+        box-shadow: inset 0 0 0 2px #fff;
+
+        &, &__row {
+            background: linear-gradient(
+                rgb(255 255 255 / calc(70% + var(--lng26-row-highlight, 0%))),
+                rgb(224 235 255 / calc(45% + var(--lng26-row-highlight, 0%)))
+            );
+        }
+
+        &__head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 4px;
+            margin-bottom: 24px;
+            span { color: var(--c-muted); line-height: 22px; }
+        }
+
+        &__row, &__header { border-radius: 16px; }
+
+        &__row {
+            --row-inset: 14px 18px 13px 17px;
+            --row-outline: #fff;
+            box-shadow: inset 0 0 0 2px var(--row-outline);
+            & + .winners__row { margin-top: 8px; }
+            &[open], &--pending { --lng26-row-highlight: 25%; }
+            &[open]:not(.is-closing) .promo-round::before { transform: rotate(90deg); }
+            &.is-animating { overflow: clip; }
+            @media (prefers-reduced-motion: no-preference) {
+                transition: --lng26-row-highlight 250ms ease-out, box-shadow 250ms ease-out;
+                .promo-round::before { transition: transform 250ms ease-out; }
+            }
+
+            &--pending {
+                img { opacity: .4; }
+                .winners__name { opacity: .6; }
+                .winners__status { color: var(--c-accent); }
+            }
+            &--own {
+                --row-inset: 14px 18px;
+                --row-outline: var(--c-accent);
+                .winners__name, .winners__status { color: var(--c-accent); }
+            }
+        }
+
+        @media (width >= 992px) and (hover: hover) {
+            // Anchor the outline to the full row, including the expanded ticket list.
+            details { position: relative; }
+
+            details:not(.winners__row--own) summary::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                padding: 2px;
+                border-radius: inherit;
+                background: linear-gradient(to bottom right, var(--c-sky) 25%, #fff, var(--c-lilac) 75%);
+                mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                mask-composite: exclude;
+                pointer-events: none;
+                opacity: 0;
+                @media (prefers-reduced-motion: no-preference) {
+                    transition: opacity 250ms ease-out;
+                }
+            }
+
+            .promo-round {
+                outline: 2px solid transparent;
+                @media (prefers-reduced-motion: no-preference) {
+                    transition: outline-color 250ms ease-out, box-shadow 250ms ease-out,
+                        background-color 250ms ease-out, transform 200ms ease-out;
+                }
+            }
+
+            details:hover {
+                --lng26-row-highlight: 25%;
+                box-shadow: inset 0 0 0 2px var(--row-outline), 0 10px 24px rgb(37 95 228 / 18%);
+                summary::after { opacity: 1; }
+
+                .promo-round {
+                    outline-color: rgb(91 140 255 / 90%);
+                    box-shadow: 0 12px 28px rgb(37 95 228 / 22%);
+                }
+            }
+        }
+
+        &__header {
+            display: grid;
+            grid-template-columns: 52px minmax(0, 1fr) clamp(180px, 20cqw, 260px) 44px;
+            align-items: center;
+            column-gap: 16px;
+            padding: var(--row-inset);
+            list-style: none;
+
+            &::-webkit-details-marker { display: none; }
+            img { object-fit: contain; }
+        }
+
+        summary {
+            cursor: pointer;
+            &:hover .promo-round { background: white; }
+        }
+
+        .promo-round {
+            box-sizing: border-box;
+            background-color: transparent;
+            box-shadow: 0 6px 16px rgb(37 95 228 / 8%);
+            &::before {
+                width: 24px;
+                height: 24px;
+                content: '';
+                background: url('/img/ny2027/results/arrow.webp') center / contain no-repeat;
+            }
+        }
+
+        &__name { font-size: 22px; font-weight: 500; line-height: 28px; }
+        &__number, &__status { font-size: 14px; line-height: 20px; color: var(--c-muted); }
+
+        &__panel {
+            position: relative;
+            margin-inline: 88px;
+            padding-bottom: 14px;
+            padding-top: 2px;
+
+            ul {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                list-style: none;
+                padding: 0;
+                margin: 0;
+                gap: 8px;
+            }
+
+            li {
+                display: grid;
+                grid-template-columns: 40px minmax(0, 1fr);
+                gap: 2px 12px;
+                align-content: center;
+                align-items: center;
+                height: 64px;
+                padding: 0 14px;
+                background: var(--results-glass);
+                border-radius: 14px;
+                box-shadow: inset 0 0 0 2px #fff;
+
+                &.winners__player--own { box-shadow: inset 0 0 0 2px var(--c-accent); }
+            }
+
+            &--scroll {
+                margin-right: 82px;
+                padding-bottom: 22px;
+                ul {
+                    box-sizing: border-box;
+                    max-height: 176px;
+                    overflow: auto;
+                    overscroll-behavior: contain;
+                    padding: 0 5px 28px 0;
+
+                    &::-webkit-scrollbar { width: 3px; }
+                    &::-webkit-scrollbar-thumb { border-radius: 4px; background: var(--c-accent); }
+                    &::-webkit-scrollbar-track { background: rgb(37 95 228 / 12%); }
+
+                    @supports not selector(::-webkit-scrollbar) {
+                        scrollbar-width: thin;
+                        scrollbar-color: var(--c-accent) transparent;
+                    }
+                }
+                &::after {
+                    content: '';
+                    position: absolute;
+                    inset: auto 8px 22px 0;
+                    height: 28px;
+                    background: linear-gradient(transparent, #e0ebff);
+                    pointer-events: none;
+                }
+            }
+        }
+
+        &__avatar {
+            display: grid;
+            grid-row: span 2;
+            place-items: center;
+            border-radius: 50%;
+            height: 40px;
+            font-weight: 600;
+            color: var(--c-accent);
+            background: var(--c-ice-100);
+        }
+
+        &__nick {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            font-weight: 500;
+            line-height: 22px;
+        }
+
+        &__player--own {
+            .winners__nick, .winners__number { color: var(--c-accent); }
+            .winners__avatar { background: var(--c-accent); color: rgb(255 255 255 / 80%); }
+        }
+    }
+
+    @media (width >= 992px) {
+        .winners__row--own[open] {
+            .winners__name, .winners__status { color: #000; }
+        }
+    }
+
+    @media (992px <= width < 1300px) {
+        .winners__panel { margin-inline: 18px; }
+        .winners__panel li { gap: 2px 8px; padding-inline: 8px; }
+        .winners__number { font-size: 12px; }
+        .result-ticket__main h1 { line-height: 1.07; }
+        .result-ticket__actions { gap: 16px; }
+        .result-ticket__actions .promo-button { padding-inline: 20px; }
+        .results-video { padding-inline: 28px; }
+    }
+
+    @media (width < 992px) {
+        --results-width: min(720px, 100% - 8px);
+        --promo-background-image: url('/img/ny2027/results/bg-mobile.webp');
+        --promo-background-height: 3300px;
+        &__content { gap: 16px; }
+        h2 { font-size: 28px; line-height: 29px; letter-spacing: -.018em; }
+        .promo-button { min-height: 46px; font-size: 16px; line-height: 19px; padding-inline: 10px; }
+
+        .result-ticket {
+            padding: 12px 0 0;
+
+            &__date {
+                margin-bottom: 16px;
+                min-height: 42px;
+                padding: 0;
+                align-items: center;
+                span { padding: 3px 8px; }
+            }
+
+            &__paper {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-rows: auto auto;
+            }
+
+            &__paper::before {
+                border-right: $ticket-stroke solid white;
+                border-bottom: 0;
+                border-radius: 24px 24px 0 0;
+                background:
+                    ticket-rim(0 100%, 18px, 15px),
+                    ticket-rim(100% 100%, 18px, 15px),
+                    linear-gradient(rgb(255 255 255 / 85%), rgb(228 237 255 / 71%));
+                background-origin: border-box;
+                mask-image:
+                    ticket-cutout(0 100%, 18px, 15px),
+                    ticket-cutout(100% 100%, 18px, 15px);
+            }
+
+            &__main {
+                padding: 24px 24px 10px;
+                min-height: 510px;
+                h1 { font-size: 40px; line-height: 40px; letter-spacing: -1px; }
+                p {
+                    max-width: none;
+                    span { display: inline; }
+                    font-size: 16px;
+                    line-height: 22px;
+                    margin-top: 8px;
+                }
+            }
+
+            &__main::before {
+                position: absolute;
+                z-index: -1;
+                content: '';
+                left: 50%;
+                top: 203px;
+                transform: translateX(-50%);
+                width: min(315px, 90%);
+                height: 231px;
+                background-color: var(--c-sky);
+                border-radius: 50%;
+                filter: blur(43px);
+            }
+
+            &__pc {
+                left: 50%;
+                transform: translateX(-50%);
+                width: 167px;
+                height: 202px;
+                top: 187px;
+                margin-left: -1px;
+                z-index: -1;
+            }
+
+            &__actions { flex-direction: column; width: 100%; gap: 8px; }
+            &__actions a { width: 100%; }
+            &__count {
+                font-size: 12px;
+                line-height: 18px;
+                text-align: center;
+                strong { font-size: 16px; line-height: 23px; }
+            }
+
+            &__stub {
+                padding: 24px 12px 0;
+                height: 249px;
+                &::before {
+                    border-radius: 0 0 24px 24px;
+                    background:
+                        repeating-linear-gradient(90deg, #ffffffbf 0 6px, transparent 6px 12px) center 2px / calc(100% - 46px) 2px no-repeat,
+                        url('/img/ny2027/frost-hoar.webp') center / cover, linear-gradient(115deg, #6096ff, #3069e6);
+                    background-blend-mode: normal, soft-light, normal;
+                    mask-image:
+                        ticket-cutout(0 0, 18px, 15px),
+                        ticket-cutout(100% 0, 18px, 15px);
+                }
+                &::after {
+                    width: calc(100% - 44px);
+                    bottom: 14px;
+                    height: 35px;
+                    background-image: url('/img/ny2027/results/barcode-mobile.webp');
+                }
+                .promo-button { margin-top: 16px; width: 100%; min-height: 47px; }
+            }
+
+            &__status { font-size: 12px; line-height: 16px; }
+            &__timer {
+                margin: 16px 0 0;
+                grid-template-columns: repeat(4, 48px);
+                gap: 12px;
+                text-align: center;
+                font-size: 14px;
+                line-height: 21px;
+                div { grid-template-columns: auto; }
+                span { font-size: 36px; line-height: 36px; text-align: center; }
+            }
+
+            &__live {
+                margin-top: 10px;
+                font-size: 20px;
+                line-height: 24px;
+                letter-spacing: -.01em;
+                span { margin-bottom: 6px; font-size: 12px; line-height: 16px; padding: 4px 12px; }
+            }
+        }
+
+        &--live .result-ticket__stub {
+            padding-top: 20px;
+            &::after { bottom: 23px; }
+            .promo-button { margin-top: 10px; }
+        }
+
+        &--guest {
+            .result-ticket__main { padding-bottom: 18px; }
+            .result-ticket__pc { top: 166px; width: 211px; height: 255px; }
+            .result-ticket__stub {
+                height: 196px;
+                &::after { bottom: 24px; }
+            }
+        }
+
+        .result-card {
+            grid-template-columns: minmax(0, 1fr);
+            border-radius: 24px;
+
+            &__scene {
+                padding-top: 22px;
+                background: linear-gradient(143deg, var(--results-blue));
+                min-height: 266px;
+                h2 { margin-inline: 22px; }
+            }
+
+            &__info {
+                padding: 20px 21px 21px 22px;
+                gap: 24px;
+                font-size: 16px;
+                line-height: 23px;
+                letter-spacing: normal;
+
+                p { font-size: 14px; line-height: 21px; }
+                span { font-size: 12px; line-height: 18px; }
+            }
+
+            &__label { font-size: 12px; line-height: 16px; }
+            &__prizes { padding-bottom: 12px; font-size: 20px; line-height: 24px; letter-spacing: -.01em; }
+            &__links .promo-button { min-height: 47px; }
+            &--empty {
+                min-height: auto;
+                .result-card__scene { min-height: 216px; }
+            }
+        }
+
+        &--live .result-card--empty .result-card__scene { min-height: 184px; }
+
+        .results-video, .winners {
+            margin: 0;
+        }
+
+        .results-video {
+            background: linear-gradient(148deg, var(--results-blue));
+            padding: 20px 16px;
+            align-items: stretch;
+            flex-direction: column;
+            gap: 16px;
+
+            p { font-size: 16px; line-height: 22px; }
+            .promo-button { gap: 4px; min-height: 52px; }
+        }
+
+        .winners {
+            padding: 22px 13px 13px 14px;
+            border-radius: 24px;
+
+            &__head {
+                flex-direction: column;
+                align-items: flex-start;
+                margin-bottom: 16px;
+                span { font-size: 14px; line-height: 21px; }
+            }
+
+            &__row { --row-inset: 10px 14px 9px 13px; }
+            &__row--own { --row-inset: 10px 14px; }
+            &__header {
+                grid-template-columns: 44px minmax(0, 1fr) 44px;
+                gap: 2px 12px;
+                img { width: 44px; height: 44px; grid-row: span 2; }
+            }
+            .promo-round { grid-column: 3; grid-row: 1 / 3; background: var(--results-glass); }
+            &__row[open] .promo-round { background: transparent; }
+            &__row--own:not([open]) .promo-round {
+                background: var(--promo-icon-button-primary);
+                &::before { filter: brightness(0) invert(1); }
+            }
+            &__name { font-size: 16px; line-height: 23px; }
+            &__status { grid-column: 2; }
+            &__status, &__number { font-size: 12px; line-height: 18px; }
+
+            &__panel {
+                margin-inline: 14px;
+                padding: 2px 0 10px;
+                ul { grid-template-columns: minmax(0, 1fr); }
+                &--scroll {
+                    margin-right: 19px;
+                    padding-bottom: 16px;
+                    ul { max-height: 320px; }
+                    &::after { bottom: 16px; }
+                }
+            }
+            &__nick, &__avatar { font-size: 14px; line-height: 21px; }
+        }
+    }
+
+    @media (440px <= width < 992px) {
+        .result-ticket__main {
+            align-items: center;
+            text-align: center;
+            p { max-width: 430px; }
+        }
+        .result-ticket__actions { max-width: 440px; }
+        .result-ticket__stub::after { max-width: 420px; }
+        .result-ticket__stub .promo-button { max-width: 440px; }
+        .result-card__scene { text-align: center; }
+    }
+
+    @media (width < 355px) {
+        .result-ticket__main { padding-inline: 16px; }
+        .result-ticket__main p { font-size: 15px; }
+        .result-ticket__pc { width: 146px; height: auto; top: 207px; }
+        .result-card__info { padding-inline: 16px; }
+        .result-card__scene h2 { margin-inline: 16px; }
+        .winners__header { column-gap: 6px; }
+        .winners__name { font-size: 15px; }
+    }
+}

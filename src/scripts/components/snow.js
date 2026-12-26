@@ -9,6 +9,9 @@ const SNOW_SPRITES = {
     off: [],
 };
 const MODES = Object.keys(SNOW_SPRITES);
+// On the results page only arrows and classic flakes appear in the blurred layers.
+const RESULT_FLAKES = ['arrows', 'classic'];
+const RESULT_SPRITES = [...RESULT_FLAKES, 'ticket', 'dot'];
 const CELL = 2;
 const FRAME = 1000 / 60;
 const BACK_FRAME = 1000 / 30;
@@ -27,9 +30,18 @@ const SNOW_PLANES = {
     mid: { size: [21, 32], speed: [24, 50], narrowScale: 0.75, opacity: [0.85, 1] },
     near: { size: [45, 72], speed: [38, 58], narrowScale: 0.5, opacity: [0.7, 0.9] },
 };
+const RESULT_PLANES = {
+    far: SNOW_PLANES.far,
+    mid: { ...SNOW_PLANES.mid, size: [24, 36], opacity: [0.98, 1] },
+    near: { ...SNOW_PLANES.near, opacity: [0.85, 1] },
+};
 const SWAY_SPEED = 13;
 // Left inset, right inset, Figma layer height and lower edge relative to the tile.
 const DESKTOP_CAPS = {
+    'ticket-main': [40, 54, 18, 3],
+    'ticket-stub': [54, 40, 18, 1],
+    'results-video': [30, 61, 18, 3],
+    'results-winners': [30, 51, 18, 9],
     '': [28, 28, 18, 7],
     'desktop-section': [30, 30, 18, 7],
     section: [37, 23, 18, 8],
@@ -37,6 +49,9 @@ const DESKTOP_CAPS = {
     'desktop-action': [15, 9, 14, 6],
 };
 const MOBILE_CAPS = {
+    'ticket-mobile': [30, 30, 18, 9],
+    'results-video': [30, 30, 18, 3],
+    'results-winners': [30, 30, 18, 7],
     '': [14, 14, 16, 7],
     'mobile-section': [14, 14, 16, 2],
     section: [15, 13, 16, 7],
@@ -59,7 +74,9 @@ function loadImage(src) {
 }
 
 async function loadSprites(assetBase, mode) {
-    const names = SNOW_SPRITES[mode];
+    const results = mode === 'results';
+    const names = results ? RESULT_SPRITES : SNOW_SPRITES[mode];
+    const softCount = results ? RESULT_FLAKES.length : names.length;
     const [sheet, ...images] = await Promise.all([
         loadImage(`${assetBase}snow-${mode}-soft.webp`),
         ...names.map((name) => loadImage(`${assetBase}snow-${name}.png`)),
@@ -67,15 +84,18 @@ async function loadSprites(assetBase, mode) {
     // The atlas has a 64px far row and a 128px near row with a softer edge than the original sprite.
     const farCell = 64;
     const nearCell = 128;
-    const hasNear = sheet?.naturalHeight === farCell + nearCell && sheet.naturalWidth === names.length * nearCell;
-    const hasFar = hasNear || (sheet?.naturalHeight === farCell && sheet.naturalWidth === names.length * farCell);
-    return images.flatMap((image, index) => {
+    const hasNear = sheet?.naturalHeight === farCell + nearCell && sheet.naturalWidth === softCount * nearCell;
+    const hasFar = hasNear || (sheet?.naturalHeight === farCell && sheet.naturalWidth === softCount * farCell);
+    const sprites = images.flatMap((image, index) => {
         if (!image) return [];
+        const name = names[index];
         const mid = { image, x: 0, y: 0, size: image.naturalWidth };
         const far = hasFar ? { image: sheet, x: index * farCell, y: 0, size: farCell } : mid;
         const near = hasNear ? { image: sheet, x: index * nearCell, y: farCell, size: nearCell } : mid;
-        return [{ mid, far, near, opacity: names[index] === 'storm-06' ? 0.45 : 1 }];
+        return [{ name, mid, far, near, opacity: name === 'storm-06' ? 0.45 : 1 }];
     });
+    const blurred = results ? sprites.filter(sprite => RESULT_FLAKES.includes(sprite.name)) : sprites;
+    return { mid: sprites, far: blurred, near: blurred };
 }
 
 function loadCapOutline(assetBase) {
@@ -204,14 +224,13 @@ function drawCap(context, cap, opacity, dpr) {
     context.restore();
 }
 
-function createSnow(root, reducedMotion, mobile) {
-    const layer = root.querySelector('[data-snow-layer]');
-    if (!layer) return;
+function createSnow(root, layer, reducedMotion, mobile) {
     const surface = layer.parentElement;
     const front = layer.querySelector('.promo-snow__front')?.getContext('2d');
     const back = layer.querySelector('.promo-snow__back')?.getContext('2d');
     if (!front || !back) return;
     const narrowFlakes = matchMedia('(width < 600px)');
+    const planes = layer.dataset.snowPalette === 'results' ? RESULT_PLANES : SNOW_PLANES;
 
     const tiles = [...root.querySelectorAll('[data-snow-cap]')];
     const caps = new Map();
@@ -220,7 +239,7 @@ function createSnow(root, reducedMotion, mobile) {
     let flakes = [];
     let visibleCaps = [];
     let mode = 'off';
-    let sprites = [];
+    let sprites;
     let frame = 0;
     let previous = 0;
     let lastBackFrame = -Infinity;
@@ -352,15 +371,18 @@ function createSnow(root, reducedMotion, mobile) {
 
     function spawn(flake, initial) {
         const far = flake.kind === 'far';
-        const plane = SNOW_PLANES[flake.kind];
+        const plane = planes[flake.kind];
         const reduced = reducedMotion.matches;
         const backEntry = viewport.top - height * BACK_SPAWN_LEAD;
         const entryY = far ? (reduced ? viewport.top : backEntry) : viewport.top - height * (reduced ? 0.65 : 2.15);
         const restartY = far ? backEntry : viewport.top - height * 0.8;
         const scale = narrowFlakes.matches ? plane.narrowScale : 1;
+        const pool = sprites[flake.kind];
+        const sprite = pool[Math.floor(random(0, pool.length))];
+        const size = sprite.name === 'dot' ? random(10, 21) : random(...plane.size);
         Object.assign(flake, {
-            sprite: sprites[Math.floor(random(0, sprites.length))],
-            size: random(...plane.size) * scale,
+            sprite,
+            size: size * scale,
             x: random(viewport.left - 20, viewport.right + 20),
             y: initial ? random(entryY, viewport.bottom) : random(restartY, viewport.top - 25),
             velocity: random(...plane.speed),
@@ -395,7 +417,8 @@ function createSnow(root, reducedMotion, mobile) {
     }
 
     function drawFlake(context, flake, time) {
-        const size = flake.size * SNOW_SPRITE_SCALE;
+        // The dot PNG already ends at the edge of its 40px symbol.
+        const size = flake.size * (flake.sprite.name === 'dot' ? 1 : SNOW_SPRITE_SCALE);
         const sprite = flake.sprite[flake.kind];
         context.save();
         context.translate(flake.x, flake.y);
@@ -438,13 +461,14 @@ function createSnow(root, reducedMotion, mobile) {
             }
             return;
         }
-        if (sprites.length) {
+        if (sprites) {
             const counts = mobile.matches ? { far: 33, mid: 39, near: 6 } : { far: 71, mid: 85, near: 9 };
             const active = { far: 0, mid: 0, near: 0 };
             for (const flake of flakes) {
                 if (flake.generation === generation) active[flake.kind]++;
             }
             for (const kind of Object.keys(counts)) {
+                if (!sprites[kind].length) continue;
                 const target = Math.round(counts[kind] * (reduced ? 0.3 : 1));
                 for (let count = active[kind]; count < target; count++) {
                     const flake = { kind };
@@ -572,7 +596,7 @@ function createSnow(root, reducedMotion, mobile) {
     window.addEventListener('resize', invalidateLayout, { passive: true });
     narrowFlakes.addEventListener('change', ({ matches }) => {
         for (const flake of flakes) {
-            const scale = SNOW_PLANES[flake.kind].narrowScale;
+            const scale = planes[flake.kind].narrowScale;
             flake.size *= matches ? scale : 1 / scale;
         }
         invalidateLayout();
@@ -601,7 +625,7 @@ function createSnow(root, reducedMotion, mobile) {
         mode = nextMode;
         generation++;
         const currentGeneration = generation;
-        sprites = [];
+        sprites = null;
         if (reduced || refresh) {
             previous = 0;
             flakes = [];
@@ -634,24 +658,33 @@ function createSnow(root, reducedMotion, mobile) {
 }
 
 export default function initSnow(root) {
-    const menu = root.querySelector('[data-snow-menu]');
-    if (!menu || menu.dataset.snowReady) return;
-    const trigger = menu.querySelector('[data-snow-toggle]');
-    const panel = menu.querySelector('[data-snow-panel]');
-    const backdrop = menu.querySelector('[data-snow-backdrop]');
-    const options = [...menu.querySelectorAll('[data-snow-mode]')];
+    const layer = root.querySelector('[data-snow-layer]');
+    if (!layer || layer.dataset.snowReady) return;
     const mobile = matchMedia(compactLayoutMedia);
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const setSnowMode = createSnow(root, reducedMotion, mobile);
-    const dock = menu.closest('[data-snow-dock]');
-    let positionFrame = 0;
-    let open = false;
-    if (dock) new ResizeObserver(requestMobilePosition).observe(dock);
+    const setSnowMode = createSnow(root, layer, reducedMotion, mobile);
+    if (!setSnowMode) return;
+    layer.dataset.snowReady = 'true';
+
     let mode = 'storm';
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (MODES.includes(stored)) mode = stored;
     } catch { /* The active choice still works if storage is unavailable. */ }
+    if (mode !== 'off' && layer.dataset.snowPalette === 'results') mode = 'results';
+    reducedMotion.addEventListener('change', () => setSnowMode(mode, true));
+    setSnowMode(mode);
+
+    const menu = root.querySelector('[data-snow-menu]');
+    if (!menu) return;
+    const trigger = menu.querySelector('[data-snow-toggle]');
+    const panel = menu.querySelector('[data-snow-panel]');
+    const backdrop = menu.querySelector('[data-snow-backdrop]');
+    const options = [...menu.querySelectorAll('[data-snow-mode]')];
+    const dock = menu.closest('[data-snow-dock]');
+    let positionFrame = 0;
+    let open = false;
+    if (dock) new ResizeObserver(requestMobilePosition).observe(dock);
 
     function syncMobilePosition() {
         if (!open || !mobile.matches || !dock) return;
@@ -724,7 +757,7 @@ export default function initSnow(root) {
             try {
                 localStorage.setItem(STORAGE_KEY, mode);
             } catch { /* Keep the choice for this visit. */ }
-            setSnowMode?.(mode);
+            setSnowMode(mode);
         });
     }
     trigger.addEventListener('click', () => {
@@ -752,7 +785,5 @@ export default function initSnow(root) {
         syncDialog();
         requestMobilePosition();
     });
-    reducedMotion.addEventListener('change', () => setSnowMode?.(mode, true));
     syncDialog();
-    setSnowMode?.(mode);
 }

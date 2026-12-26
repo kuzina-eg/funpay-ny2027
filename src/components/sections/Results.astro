@@ -1,0 +1,78 @@
+---
+import SnowLayer from '@components/blocks/SnowLayer.astro';
+import { links, prizes, streamStart, streamText, type Result } from '@data/results';
+import { translations } from '@data/translations';
+import { compactLayoutMedia, promoAsset } from '@data/site';
+import ResultCard from '@components/blocks/ResultCard.astro';
+import TicketDialog from '@components/blocks/TicketDialog.astro';
+import Winners from '@components/blocks/Winners.astro';
+
+type Props = Result;
+const { stage, participant, wins } = Astro.props;
+const live = stage === 'live';
+const before = stage === 'before';
+const [intro, continuation] = streamText[stage].split('\n');
+const awards = prizes.filter(({ key }) => wins[key]);
+const t = translations.ru;
+---
+<div class:list={['results', 'results--' + stage, {
+    'results--guest': !participant,
+    'results--multiple': awards.length > 1,
+    'results--lost': stage === 'after' && !awards.length,
+}]}>
+    <SnowLayer palette="results" />
+    <div class="results__content">
+        <header class="result-ticket">
+            <div class="result-ticket__date"><span>{t.date}</span></div>
+            <div class="result-ticket__paper" data-snow-cap="ticket-mobile">
+                <div class="result-ticket__main" data-snow-cap="ticket-main">
+                    <h1>Лутерея<br>завершена</h1>
+                    <p>{intro}{continuation && <span> {continuation}</span>}</p>
+                    <picture>
+                        <source media={compactLayoutMedia} srcset={promoAsset('results/pc-mobile.webp')}>
+                        <img class="result-ticket__pc" src={promoAsset('results/pc.webp')} alt="Игровой ПК HYPERPC" fetchpriority="high">
+                    </picture>
+                    <div class="result-ticket__actions">
+                        {participant && (
+                            <a class="promo-button promo-button--primary" href={links.twitch} target="_blank" rel="noopener">
+                                {before ? 'Наш Twitch' : 'Смотреть итоги на Twitch'}
+                            </a>
+                        )}
+                        <div class="result-ticket__count">
+                            <strong>1 284 717</strong>
+                            {stage === 'after' ? 'билетов участвовало' : 'билетов участвует'}
+                        </div>
+                    </div>
+                </div>
+                <div class="result-ticket__stub" data-snow-cap="ticket-stub">
+                    <div class="result-ticket__status">Розыгрыш завершён</div>
+                    {live ? (
+                        <div class="result-ticket__live">
+                            <span>В эфире</span>
+                            Итоги<br>прямо Активно
+                        </div>
+                    ) : (
+                        <div class="result-ticket__timer" role="timer" aria-label={before ? 'До начала стрима' : 'Стрим завершён'}
+                            data-countdown={before ? streamStart : undefined}>
+                            {t.time.map(unit => <div><span data-unit>00</span>{unit}</div>)}
+                        </div>
+                    )}
+                    {participant && <button type="button" class="promo-button promo-button--glass" aria-haspopup="dialog" aria-controls="my-tickets">Мои билеты</button>}
+                </div>
+            </div>
+        </header>
+        {!before && participant && <ResultCard awards={awards} live={live} />}
+        <section class="results-video" data-snow-cap="results-video">
+            <div>
+                <h2>Как мы подарили прошлый приз</h2>
+                <p>Видео вручения ПК-стола Тихону из Калуги</p>
+            </div>
+            <a class="promo-button promo-button--glass" href={links.video} target={links.video === '#' ? undefined : '_blank'} rel="noopener">
+                Смотреть
+                <img src={promoAsset('results/youtube.webp')} width="24" height="24" alt="YouTube">
+            </a>
+        </section>
+        {stage !== 'before' && <Winners stage={stage} wins={wins} />}
+    </div>
+</div>
+{participant && <TicketDialog stage={stage} wins={wins} />}

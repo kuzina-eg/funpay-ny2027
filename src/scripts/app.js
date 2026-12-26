@@ -1,9 +1,12 @@
+import { compactLayoutMedia } from '@data/site';
 import initCampaignTabs from './components/campaignTabs.js';
 import initLootChest from './components/lootChest.js';
 import initPromoDialog from './components/promoDialog.js';
 import initPrizeSlider from './components/prizeSlider.js';
 import initPrizeThaw from './components/prizeThaw.js';
 import initShowcase from './components/showcase.js';
+import initTicketDialog from './components/ticketDialog.js';
+import initWinners from './components/winners.js';
 import initSnow from './components/snow.js';
 
 function initCountdown(clock) {
@@ -37,6 +40,13 @@ for (const root of document.querySelectorAll('.funpay-ny2027')) {
     const tabs = root.querySelector('[data-campaign-tabs]');
     const slider = root.querySelector('[data-promo-slider]');
     const clock = root.querySelector('[data-countdown]');
+    initSnow(root);
+    initWinners(root);
+    initTicketDialog(root);
+    if (clock) initCountdown(clock);
+    if (matchMedia(compactLayoutMedia).matches) {
+        root.querySelector('.results--live details[open]')?.removeAttribute('open');
+    }
     if (!tabs || !slider || !clock) continue;
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,8 +61,6 @@ for (const root of document.querySelectorAll('.funpay-ny2027')) {
     initPromoDialog(root, (name) => openCampaignTab(name, 'instant'));
     initPrizeSlider(slider);
     initShowcase(root);
-    initCountdown(clock);
-    initSnow(root);
     initPrizeThaw(root, reduced);
 
     if (['overview', 'tickets', 'rules', 'faq'].includes(location.hash.slice(1))) {

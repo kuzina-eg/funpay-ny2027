@@ -58,16 +58,18 @@ test('all locales render with the same external CSS and JavaScript files', async
     ]);
 });
 
-test('the index links to every campaign page in a new tab', async () => {
+test('the index links only to the Russian home, participant and results pages in a new tab', async () => {
     const files = await readdir(dist);
-    const pages = files.filter((file) => file.endsWith('.html') && file !== 'index.html');
+    const pages = files.filter((file) =>
+        file.endsWith('.html') && !['index.html', 'rules.html'].includes(file) && !/-(eng|ua)\.html$/.test(file)
+    );
     const html = await readFile(new URL('index.html', dist), 'utf8');
     const links = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>/g)];
     const targets = links.map(([tag, href]) => {
         assert.match(tag, /\btarget="_blank"/, href);
         assert.match(tag, /\brel="noopener"/, href);
         assert.ok(href.startsWith(base), href);
-        return href.slice(base.length).split('#', 1)[0];
+        return href.slice(base.length);
     });
 
     assert.deepEqual(targets.sort(), pages.sort());
@@ -137,4 +139,64 @@ test('mobile grand-prize slides share content-sized rows', async () => {
     assert.match(styles.slide['grid-row'] ?? '', /^1\s*\/\s*-1$/);
     assert.equal(styles.slide['grid-template-rows'], 'subgrid');
     assert.equal(styles.viewport.height ?? 'auto', 'auto', 'The viewport height must follow the shared rows');
+});
+
+test('result pages show only drawn prizes and mark the participant’s own tickets', async () => {
+    const variants = {
+        'results-before': 0, 'results-live': 0, 'results-live-win': 1, results: 1,
+        'results-lost': 0, 'results-guest': 0, 'results-two': 2, 'results-three': 3,
+    };
+    for (const [page, wins] of Object.entries(variants)) {
+        const html = await readFile(new URL(page + '.html', dist), 'utf8');
+        const live = page.startsWith('results-live');
+        const guest = page === 'results-guest';
+        const before = page === 'results-before';
+        assert.equal((html.match(/data-snow-layer/g) ?? []).length, 1, page);
+        assert.match(html, /data-snow-palette="results"/, page);
+        assert.equal((html.match(/data-snow-cap=/g) ?? []).length, before ? 4 : 5, page);
+        assert.doesNotMatch(html, /data-promo-dialog|participant\.html#tickets/, page);
+        const dialogs = [...html.matchAll(/<dialog\b[\s\S]*?<\/dialog>/g)];
+        assert.equal(dialogs.length, guest ? 0 : 1, page);
+        const triggers = html.match(/<button[^>]*aria-controls="my-tickets"/g) ?? [];
+        assert.equal(triggers.length, guest ? 0 : (live || wins ? 2 : 1), page);
+        if (!guest) {
+            const dialog = dialogs[0][0];
+            const orders = dialog.slice(dialog.indexOf('<ul')).replaceAll('&nbsp;', ' ');
+            assert.match(dialog, /id="my-tickets"/, page);
+            assert.equal((dialog.match(/<li\b/g) ?? []).length, 7, page);
+            assert.equal((orders.match(/№/g) ?? []).length, 24, page);
+            assert.equal((dialog.match(/aria-controls="prize-/g) ?? []).length, wins, page);
+            for (const [, key, number] of dialog.matchAll(/aria-controls="prize-([^"]+)"[^>]*>[^]*?<small>([^<]+)<\/small>/g)) {
+                const row = html.split('id="prize-' + key + '"')[1]?.split('</details>')[0];
+                assert.ok(row?.includes(number), page);
+                assert.ok(orders.includes(number.slice('Твой билет '.length).replaceAll('&nbsp;', ' ')), page);
+            }
+        }
+        assert.equal(html.includes('class="result-card'), !guest && !before, page);
+        assert.equal((html.match(/<svg\b[^>]*class="result-art__ticket"/g) ?? []).length, guest || before ? 0 : 1, page);
+        assert.equal(html.includes('www.twitch.tv/'), !guest, page);
+        assert.equal(html.includes('data-countdown='), before, page);
+        assert.equal((html.match(/winners__row--pending/g) ?? []).length, live ? 6 : 0, page);
+        const rows = [...html.matchAll(/<details\b[\s\S]*?<\/details>/g)].map(match => match[0]);
+        const counts = before ? [] : live ? [5, 5, 5, 50, 100] : [1, 1, 3, 3, 5, 5, 5, 5, 5, 50, 100];
+        assert.deepEqual(rows.map(row => (row.match(/winners__nick/g) ?? []).length), counts, page);
+        assert.equal(rows.filter(row => row.includes('winners__row--own')).length, wins, page);
+        const wonKeys = [...html.matchAll(/<details\b[^>]*id="prize-([^"]+)"/g)].map(match => match[1]);
+        const photos = [...html.matchAll(/<img\b[^>]*class="result-art__prize [^"]+"[^>]*>/g)];
+        assert.deepEqual(photos.map(([tag]) => tag.match(/src="([^"]+)"/)?.[1]), wonKeys.slice(0, 3).map(key =>
+            base + 'img/ny2027/' + (key === 'pc' ? 'results/pc' : 'prize-' + key) + '.webp'
+        ), page);
+        for (const row of rows) {
+            assert.match(row, /<details[^>]*name="draw"/, page);
+            assert.doesNotMatch(row, /<details[^>]*\bopen\b/, page);
+            const status = row.match(/class="winners__status">([^<]+)/)?.[1];
+            if (row.includes('winners__row--own')) {
+                assert.match(status, /^Твой билет №/, page);
+                assert.ok(row.includes('winners__player--own'), page);
+                assert.ok(row.includes('class="winners__number">' + status + '</span>'), page);
+            } else {
+                assert.doesNotMatch(status, /№/, page);
+            }
+        }
+    }
 });

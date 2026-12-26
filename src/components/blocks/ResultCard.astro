@@ -1,0 +1,57 @@
+---
+import { promoAsset, prizeImage } from '@data/site';
+import { links, type prizes } from '@data/results';
+import ResultTicket from './ResultTicket.astro';
+
+interface Props {
+    awards: typeof prizes;
+    live: boolean;
+}
+
+const { awards, live } = Astro.props;
+const count = awards.length;
+const photoLimit = Math.min(count, 3);
+---
+<section class:list={['result-card', { 'result-card--empty': !count }]}>
+    <div class="result-card__scene">
+        <h2>{count ? <>Поздравляем<br>с выигрышем!</> : live ? 'Призов пока нет' : 'В этот раз не повезло :('}</h2>
+        <div class={`result-art result-art--${photoLimit}`} aria-hidden="true">
+            <ResultTicket count={count} />
+            {awards.slice(0, photoLimit).map(({ key }, index) => (
+                <img class={`result-art__prize result-art__prize--${index + 1}`} data-prize={key}
+                    src={key === 'pc' ? promoAsset('results/pc.webp') : prizeImage(key, 'ru', 'dialog')} alt="">
+            ))}
+        </div>
+        {!count && <span class="promo-sr">Билет «Главная Лутерея Года», 0 выигрышей</span>}
+    </div>
+    <div class="result-card__info">
+        {count > 0 ? (
+            <div>
+                <div class="result-card__label">{count === 1 ? 'Твой приз' : 'Твои призы · ' + count}</div>
+                <ul class="result-card__prizes">
+                    {awards.map(({ name }) => <li>{name}</li>)}
+                </ul>
+                <p>Менеджер FunPay свяжется с тобой
+                    <span>Напишем в чат на FunPay, чтобы передать приз</span>
+                </p>
+                <p>Проверь уведомления
+                    <span>Чтобы не пропустить сообщение</span>
+                </p>
+            </div>
+        ) : (
+            <div>
+                <div class="result-card__label">Итоги для тебя</div>
+                {live ? 'Но мы ещё не закончили выбирать победителей'
+                    : 'Подпишись на наши соцсети, чтобы не пропустить следующую Лутерею или участвовать в других розыгрышах'}
+            </div>
+        )}
+        {count || live ? (
+            <button type="button" class="promo-button promo-button--primary" aria-haspopup="dialog" aria-controls="my-tickets">Мои билеты</button>
+        ) : (
+            <div class="result-card__links">
+                <a class="promo-button promo-button--glass" href={links.vk} target="_blank" rel="noopener">ВК</a>
+                <a class="promo-button promo-button--glass" href={links.telegram} target="_blank" rel="noopener">Telegram</a>
+            </div>
+        )}
+    </div>
+</section>

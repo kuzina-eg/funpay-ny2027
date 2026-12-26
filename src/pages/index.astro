@@ -1,42 +1,51 @@
 ---
-import { defaultLocale, locales, pageIds, pageSlug, type Locale, type PageId } from '@data/site';
+import { defaultLocale, pageSlug } from '@data/site';
+import { resultPages } from '@data/results';
 import Layout from '@layouts/Layout.astro';
 
 const title = 'Страницы Лутереи';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const languageNames = { ru: 'Русский', en: 'English', uk: 'Українська' } satisfies Record<Locale, string>;
-const pages = {
-    home: { title: 'Для неучастника', description: 'По умолчанию открыты «Условия»', hash: '' },
-    participant: { title: 'Для участника', description: 'Вкладка «Билеты» с демонстрационными заказами', hash: '' },
-    rules: { title: 'Условия акции', description: 'Переход сразу к вкладке «Условия»', hash: '#rules' },
-} satisfies Record<PageId, { title: string; description: string; hash: string }>;
+const pages = [
+    { id: 'home', title: 'Для неучастника', description: 'По умолчанию открыты «Условия»' },
+    { id: 'participant', title: 'Для участника', description: 'Вкладка «Билеты» с демонстрационными заказами' },
+] as const;
 ---
-<Layout lang={defaultLocale} title={title} description="Список страниц Лутереи на русском, английском и украинском языках.">
+<Layout lang={defaultLocale} title={title} description="Страницы Лутереи и итоги розыгрыша.">
     <div class="promo-page-index">
         <h1 id="promo-page-index-title">{title}</h1>
         <nav class="promo-page-index__pages" aria-labelledby="promo-page-index-title">
-            {pageIds.map((page) => (
-                <section class="promo-page-index__page promo-tile" aria-labelledby={`promo-index-${page}`}>
+            {pages.map(({ id, title, description }) => (
+                <section class="promo-page-index__page promo-tile" aria-labelledby={`promo-index-${id}`}>
                     <div class="promo-page-index__copy">
-                        <h2 id={`promo-index-${page}`}>{pages[page].title}</h2>
-                        <p>{pages[page].description}</p>
+                        <h2 id={`promo-index-${id}`}>{title}</h2>
+                        <p>{description}</p>
                     </div>
                     <ul class="promo-page-index__links">
-                        {locales.map((locale) => (
-                            <li>
-                                <a
-                                    class="promo-button promo-button--glass"
-                                    href={`${base}${pageSlug(page, locale)}.html${pages[page].hash}`}
-                                    lang={locale}
-                                    hreflang={locale}
-                                    target="_blank"
-                                    rel="noopener"
-                                >{languageNames[locale]}</a>
-                            </li>
-                        ))}
+                        <li>
+                            <a
+                                class="promo-button promo-button--glass"
+                                href={`${base}${pageSlug(id, defaultLocale)}.html`}
+                                target="_blank"
+                                rel="noopener"
+                            >Открыть</a>
+                        </li>
                     </ul>
                 </section>
             ))}
+            <section class="promo-page-index__page promo-tile" aria-labelledby="promo-index-results">
+                <div class="promo-page-index__copy">
+                    <h2 id="promo-index-results">Итоги Лутереи</h2>
+                    <p>Этапы розыгрыша и варианты выигрыша</p>
+                </div>
+                <ul class="promo-page-index__links">
+                    {resultPages.map(({ slug, label }) => (
+                        <li>
+                            <a class="promo-button promo-button--glass" href={`${base}${slug}.html`}
+                                target="_blank" rel="noopener">{label}</a>
+                        </li>
+                    ))}
+                </ul>
+            </section>
         </nav>
     </div>
 </Layout>

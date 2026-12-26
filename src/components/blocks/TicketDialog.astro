@@ -1,0 +1,57 @@
+---
+import { prizes, resultOrders, type Result } from '@data/results';
+import { promoAsset } from '@data/site';
+
+type Props = Pick<Result, 'stage' | 'wins'>;
+const { stage, wins } = Astro.props;
+const awards = prizes.filter(({ key }) => wins[key]);
+const total = resultOrders.reduce((sum, order) => sum + order.tickets.length, 0);
+const plurals = new Intl.PluralRules('ru');
+function quantity(count: number, one: string, few: string, many: string) {
+    const form = plurals.select(count);
+    return count + ' ' + (form === 'one' ? one : form === 'few' ? few : many);
+}
+const ticketCount = (n: number) => quantity(n, 'билет', 'билета', 'билетов');
+const status = awards.length
+    ? quantity(awards.length, 'выигрышный', 'выигрышных', 'выигрышных')
+    : { before: 'участвуют в розыгрыше', live: 'пока без выигрыша', after: 'без выигрыша' }[stage];
+---
+<dialog class="ticket-dialog" id="my-tickets" aria-labelledby="my-tickets-title">
+    <div class="ticket-dialog__frame">
+        <button class="ticket-dialog__close" type="button" aria-label="Закрыть" autofocus>
+            <span class="promo-icon promo-icon--close" aria-hidden="true"></span>
+        </button>
+        <div class="ticket-dialog__panel">
+            <header class="ticket-dialog__head">
+                <h2 id="my-tickets-title">Мои билеты</h2>
+                <span>{ticketCount(total)} · {awards.length ? <span class="ticket-dialog__win-count">{status}</span> : status}</span>
+            </header>
+            {awards.length > 0 && (
+                <section>
+                    <h3>{awards.length === 1 ? 'Выигрышный билет' : 'Выигрышные билеты'}</h3>
+                    {awards.map(({ key, name }) => (
+                        <button class="ticket-dialog__win" type="button" aria-controls={'prize-' + key}>
+                            <img src={promoAsset('results/thumb-' + key + '.webp')} alt="" width="52" height="52">
+                            <span>{name}</span>
+                            <small>Твой билет № {wins[key]}</small>
+                            <span class="promo-round promo-round--arrow" aria-hidden="true"><span class="promo-chevron"></span></span>
+                        </button>
+                    ))}
+                </section>
+            )}
+            <section class="ticket-dialog__orders">
+                <h3 id="ticket-orders">Все билеты · {quantity(resultOrders.length, 'заказ', 'заказа', 'заказов')}</h3>
+                <ul tabindex="0" aria-labelledby="ticket-orders">
+                    {resultOrders.map(({ id, tickets }) => (
+                        <li class:list={{ 'ticket-dialog__long': tickets.length > 3 }}>
+                            <span>#{id}</span>
+                            <span class="ticket-dialog__numbers">{tickets.map(number => '№ ' + number.replace(' ', ' ')).join(', ')}</span>
+                            <span class="ticket-dialog__count">{ticketCount(tickets.length)}</span>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+            <p>Лутерея завершена — новые билеты больше не начисляются.</p>
+        </div>
+    </div>
+</dialog>

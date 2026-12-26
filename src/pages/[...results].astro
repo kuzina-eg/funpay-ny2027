@@ -1,0 +1,13 @@
+---
+import { resultPages, type Result } from '@data/results';
+import Layout from '@layouts/Layout.astro';
+import Results from '@components/sections/Results.astro';
+
+export const getStaticPaths = () => resultPages.map(({ slug, ...props }) => ({
+    params: { results: slug }, props,
+}));
+type Props = Result;
+---
+<Layout lang="ru" title="Итоги Лутереи — FunPay" description="Главная Лутерея Года на FunPay. Итоги розыгрыша и победители.">
+    <Results {...Astro.props} />
+</Layout>
